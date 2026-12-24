@@ -40,7 +40,8 @@ const KARDES: readonly { anahtar: string; url: string; ad: string; sinav: string
   { anahtar: "dus", url: "https://disuzmanyolu.com", ad: "Diş Uzman Yolu", sinav: "DUS", yayinda: false },
 ];
 const KARDES_ACIK = new Set((process.env.NEXT_PUBLIC_KARDES_YAYINDA ?? "").split(",").map((x) => x.trim()).filter(Boolean));
-const KARDES_YAYINDA = KARDES.filter((k) => k.yayinda || KARDES_ACIK.has(k.anahtar));
+// Kısa ad (tus) ya da alan adı (uzmanlikyolu.com) kabul edilir
+const KARDES_YAYINDA = KARDES.filter((k) => k.yayinda || KARDES_ACIK.has(k.anahtar) || KARDES_ACIK.has(new URL(k.url).hostname));
 
 const kurulus = { "@type": "Organization", "@id": `${SITE.url}/#kurulus`, name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}/icon-512.png` };
 const site = { "@context": "https://schema.org", "@graph": [kurulus, { "@type": "WebSite", "@id": `${SITE.url}/#site`, name: SITE.name, url: `${SITE.url}/`, inLanguage: "tr", publisher: { "@id": kurulus["@id"] } }] };
