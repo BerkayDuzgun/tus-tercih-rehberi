@@ -9,7 +9,7 @@ TUS adayları için bağımsız tercih hazırlık rehberi: ÖSYM TUS tercih kıl
 | Faz | İçerik | Durum |
 |---|---|---|
 | 0 | İskelet, ortak altyapı, kimlik, kabuk, yasal sayfalar, SSS iskeleti, manifest ve simgeler, robots/sitemap, 404, reklam yerleri | tamam |
-| 1 | Veri: `data/raw/` altındaki resmî ÖSYM belgelerinden ayrıştırma, doğrulama, bağımsız ikinci okuma, `DATA_SOURCES.md` | belgeler bekleniyor |
+| 1 | Veri: `data/raw/` altındaki resmî ÖSYM belgelerinden ayrıştırma, doğrulama, bağımsız ikinci okuma, `DATA_SOURCES.md` | tamam (24.12.2026; iki okuyucu arasında 0 fark) |
 | 2 | Arayüz: arama/süzgeç, ayrıntı, puan hesabı, tercih listesi ve paylaşım, SEO sayfaları, rehber yazıları | — |
 | 3 | Kalite: Lighthouse, axe, CLS, taşma, JSON-LD, kullanıcı akışı denetimi | — |
 

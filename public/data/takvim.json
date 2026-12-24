@@ -1,0 +1,20 @@
+{
+  "kaynak": "ÖSYM sınav takvimi (https://www.osym.gov.tr/Sayfa/SinavTakvimi), 24.12.2026'da okundu",
+  "donemler": [
+    {
+      "ad": "2027-TUS 1. Dönem",
+      "basvuru": ["2027-02-02", "2027-02-10"],
+      "gecBasvuru": ["2027-02-17T10:00", "2027-02-17T23:59"],
+      "sinav": "2027-03-27",
+      "sonuc": "2027-04-22"
+    },
+    {
+      "ad": "2027-TUS 2. Dönem",
+      "basvuru": ["2027-07-05", "2027-07-13"],
+      "gecBasvuru": ["2027-07-22T10:00", "2027-07-22T23:59"],
+      "sinav": "2027-08-22",
+      "sonuc": "2027-09-16"
+    }
+  ],
+  "not": "Tercih tarihleri bu takvimde henüz yayımlanmadı."
+}

@@ -1,0 +1,28 @@
+{
+  "kaynak": "2026-TUS 1. ve 2. Dönem Başvuru Kılavuzu, madde 4.2 (s. 28–29) ve madde 5.5; iki kılavuzda da metin aynı",
+  "hamPuan": "Her test için doğru sayısı − yanlış sayısı / 4",
+  "standartPuan": "Her testin ham puanı, ortalaması 50 ve standart sapması 10 olan standart puana dönüştürülür",
+  "testler": { "TTBT": "Temel Tıp Bilimleri Testi", "KTBT": "Klinik Tıp Bilimleri Testi" },
+  "agirliklar": {
+    "tipFakultesi": {
+      "K": { "TTBT": 0.4, "KTBT": 0.6 },
+      "T": { "TTBT": 0.6, "KTBT": 0.4 },
+      "A": { "TTBT": null, "KTBT": 1 }
+    },
+    "tipDisi": { "T": { "TTBT": 1, "KTBT": null } }
+  },
+  "aNotu": "A puanı, talep eden adaylar için Sözleşmeli Aile Hekimleri İçin Aile Hekimliği Uzmanlık Eğitimi Başvuru Puanıdır",
+  "donusum": {
+    "formul": "Sınav Puanı = 55 + 30·[7(AP − X) − S] / [7(EBAP − X) − S]",
+    "degiskenler": {
+      "AP": "Adayın Ağırlıklı Puanı",
+      "EBAP": "En Büyük Ağırlıklı Puan",
+      "X": "Ağırlıklı Puanların Ortalaması",
+      "S": "Ağırlıklı Puanların Standart Sapması"
+    },
+    "enYuksek": 85,
+    "okuma": "Formül kılavuzda görsel olarak yer alıyor; 24.12.2026'da iki kılavuzun sayfa görüntüsünden gözle okundu"
+  },
+  "baraj": 45,
+  "yayimlanmayanlar": "Dönemin ağırlıklı puan ortalaması (X), standart sapması (S) ve en büyük ağırlıklı puanı (EBAP) yayımlanmadığından netten kesin K/T/A puanı hesaplanamaz."
+}
