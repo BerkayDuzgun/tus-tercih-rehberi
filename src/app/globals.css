@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/*
+ * Uzmanlık Yolu (TUS) tasarım belirteçleri — Yenileme 17 kimliği:
+ * klinik petrol #0B4F6C (ana), mercan #C2410C (vurgu), serin zemin #F4F7F9; Manrope gövde, Roboto Mono yalnızca sayılarda.
+ * Kart dili: yoğun tablo, 6px köşe (rounded-md), ince çizgi, gölge yok; masaüstünde çok sütun.
+ * Renkler WCAG AA: petrol/beyaz 8,6:1, mercan/beyaz 5,2:1, soluk/zemin 6,3:1 (koyu temada ayrı tonlar).
+ */
+:root {
+  --zemin: #f4f7f9; --kart: #fff; --kart-2: #f8fafb; --metin: #102a36; --soluk: #4d5d68; --cizgi: #dbe3e8; --cizgi-koyu: #b3c1ca;
+  --kenar-alan: #6b7c88;
+  --petrol: #0b4f6c; --petrol-koyu: #083b51; --petrol-acik: #e3eef3; --petrol-orta: #3f8cae;
+  --mercan: #c2410c; --mercan-koyu: #a3360a; --mercan-zemin: #fbede6;
+  --ana: #0b4f6c; --ana-metin: #fff; --ana-hover: #083b51;
+  --basari: #2f6f4e; --basari-zemin: #e4f1ea;
+  --sure: 160ms;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #0b151b; --kart: #111f27; --kart-2: #152731; --metin: #e6eef2; --soluk: #a2b3bd; --cizgi: #22353f; --cizgi-koyu: #335060;
+    --kenar-alan: #7d929e;
+    --petrol: #8cc9de; --petrol-koyu: #b4dcea; --petrol-acik: #16303c; --petrol-orta: #5fb0cf;
+    --mercan: #f08a5d; --mercan-koyu: #f6a882; --mercan-zemin: #33201a;
+    --ana: #8cc9de; --ana-metin: #06222e; --ana-hover: #a9d8e8;
+    --basari: #7cc8a0; --basari-zemin: #13281e;
+    color-scheme: dark;
+  }
+}
+@media (prefers-reduced-motion: reduce) { :root { --sure: 0ms; } }
+@theme inline {
+  --color-zemin: var(--zemin); --color-kart: var(--kart); --color-kart-2: var(--kart-2); --color-metin: var(--metin); --color-soluk: var(--soluk);
+  --color-cizgi: var(--cizgi); --color-cizgi-koyu: var(--cizgi-koyu); --color-kenar: var(--kenar-alan);
+  --color-petrol: var(--petrol); --color-petrol-koyu: var(--petrol-koyu); --color-petrol-acik: var(--petrol-acik); --color-petrol-orta: var(--petrol-orta);
+  --color-mercan: var(--mercan); --color-mercan-koyu: var(--mercan-koyu); --color-mercan-zemin: var(--mercan-zemin);
+  --color-ana: var(--ana); --color-ana-metin: var(--ana-metin); --color-ana-hover: var(--ana-hover);
+  --color-basari: var(--basari); --color-basari-zemin: var(--basari-zemin);
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
+}
+@layer base {
+  body { background: var(--zemin); color: var(--metin); overflow-wrap: anywhere; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  input, select { font-size: 16px; }
+  :focus-visible { outline: 2px solid var(--mercan); outline-offset: 2px; }
+  ::placeholder { color: var(--soluk); opacity: 1; }
+  html { scroll-padding-top: 5rem; scroll-padding-bottom: 6rem; scrollbar-color: var(--cizgi-koyu) var(--zemin); }
+  /* Sayılar: hizalı rakamlar her yerde (tablo sütunları kaymaz) */
+  table, .sayi { font-variant-numeric: tabular-nums; }
+}
+@layer components {
+  .dg, .dg-ana, .dg-sade, .dg-vurgu { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-bold; }
+  .dg-ana { @apply bg-ana text-ana-metin hover:bg-ana-hover; }
+  .dg-sade { @apply border border-cizgi-koyu bg-kart text-metin hover:border-petrol; }
+  .dg-vurgu { @apply border border-mercan/60 bg-kart text-mercan hover:bg-mercan-zemin; }
+  .alan { @apply min-h-11 w-full rounded-md border border-kenar bg-kart px-3 text-metin; }
+  .etiket { @apply text-xs font-semibold text-soluk; }
+  /* Yüzey: kart, panel. Gölgesiz, ince çizgi, 6px köşe */
+  .yuzey { @apply rounded-md border border-cizgi bg-kart; }
+  /* Yoğun tablo: başlık petrol tonlu şerit, satır çizgisi, sayılar sağa yaslı mono */
+  .tablo { @apply w-full border-collapse text-sm; }
+  .tablo th { @apply border-b-2 border-petrol bg-petrol-acik px-3 py-2 text-left text-xs font-bold text-petrol; }
+  .tablo td { @apply border-b border-cizgi px-3 py-2 align-top; }
+  .tablo td.sayi, .tablo th.sayi { @apply text-right font-mono; }
+  /* Uzun yazı sayfaları (yasal metinler, SSS, rehber) */
+  .yazi { @apply mx-auto max-w-3xl px-4 py-8 leading-relaxed; }
+  .yazi h1 { @apply mb-3 text-3xl font-extrabold text-petrol md:text-4xl; }
+  .yazi h2 { @apply mt-8 mb-2 text-lg font-bold text-metin; }
+  .yazi h2::before { content: ""; @apply mr-2 inline-block h-3 w-1 rounded-sm bg-mercan align-baseline; }
+  .yazi p, .yazi ul, .yazi ol { @apply mb-3; }
+  .yazi ul { @apply list-disc pl-5; }
+  .yazi ol { @apply list-decimal pl-5; }
+  .yazi a:not([class*="dg"]) { @apply font-semibold text-petrol underline decoration-mercan/60 underline-offset-4 hover:decoration-mercan; }
+  .yazi details { @apply border-b border-cizgi py-1; }
+  .yazi summary { @apply flex min-h-11 items-center font-semibold text-metin; }
+  .not { @apply rounded-md border-l-4 border-mercan bg-mercan-zemin p-3 text-sm; }
+}
+.gecis { transition: background-color var(--sure) ease-out, color var(--sure) ease-out, border-color var(--sure) ease-out; }
+select, option, optgroup { background-color: var(--kart); color: var(--metin); }
+input, textarea, select { accent-color: var(--ana); }
+input:-webkit-autofill { -webkit-text-fill-color: var(--metin); box-shadow: 0 0 0 100px var(--kart) inset; caret-color: var(--metin); }
+
+/* Reklam yerleri (_ortak/REKLAM.md): sabit yükseklik, CLS 0; reddedilirse ilk boyamada gizlenir */
+.reklam-kutu { height: var(--reklam-m); }
+@media (min-width: 48rem) { .reklam-kutu { height: var(--reklam-d); } }
+html[data-reklam="kapali"] [data-reklam-yer], html[data-reklam="kapali"] li:has(> [data-reklam-yer]) { display: none; }
+html[data-cerez="var"] [data-cerez-bandi] { display: none; }
+
+/* Çentikli telefonlar: içerik güvenli alanın içinde kalır */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+body > header { padding-top: env(safe-area-inset-top); }
+body > footer { padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right)) !important; }
+
+@page { size: A4; margin: 14mm 12mm; }
+@media print {
+  .yazdirma { display: none !important; }
+  :root { --zemin: #fff; --kart: #fff; --kart-2: #fff; --cizgi: #999; --metin: #000; --petrol: #0b4f6c; color-scheme: light; }
+  body { font-size: 10pt; background: #fff; }
+  li, tr { break-inside: avoid; }
+}

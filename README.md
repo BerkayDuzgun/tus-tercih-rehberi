@@ -1,0 +1,44 @@
+# Uzmanlık Yolu (TUS)
+
+TUS adayları için bağımsız tercih hazırlık rehberi: ÖSYM TUS tercih kılavuzundaki kadro ve kontenjan tabloları ile yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanları süzülebilir hâle getirir. Yayın adresi: https://uzmanlikyolu.com
+
+ÖSYM, Sağlık Bakanlığı veya eğitim kurumlarıyla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi'nden yapılır.
+
+## Durum
+
+| Faz | İçerik | Durum |
+|---|---|---|
+| 0 | İskelet, ortak altyapı, kimlik, kabuk, yasal sayfalar, SSS iskeleti, manifest ve simgeler, robots/sitemap, 404, reklam yerleri | tamam |
+| 1 | Veri: `data/raw/` altındaki resmî ÖSYM belgelerinden ayrıştırma, doğrulama, bağımsız ikinci okuma, `DATA_SOURCES.md` | belgeler bekleniyor |
+| 2 | Arayüz: arama/süzgeç, ayrıntı, puan hesabı, tercih listesi ve paylaşım, SEO sayfaları, rehber yazıları | — |
+| 3 | Kalite: Lighthouse, axe, CLS, taşma, JSON-LD, kullanıcı akışı denetimi | — |
+
+Veri yayımlanana kadar bütün sayfalar `noindex` ve sitemap boştur (`src/lib/site.ts` → `SITE.dizinde`). Veri doğrulanıp araçlar yayına girince `dizinde: true` yapılır.
+
+## Veri kuralları
+
+- Yalnızca resmî ÖSYM belgeleri. Tahmin, örnek veya başka sitelerden derlenmiş veri kullanılmaz. Bilinmeyen değer `null` olur ve arayüzde “—” ile gösterilir.
+- ÖSYM doküman sunucusundan otomatik indirme yapılmaz; belgeler elle `data/raw/` içine konur.
+
+## Teknik
+
+Next.js 16 (App Router, statik dışa aktarım `out/`), React 19, Tailwind CSS 4, TypeScript (strict). Yazı tipleri `next/font` ile: Manrope (gövde) ve Roboto Mono (sayılar). Yerel depolama öneki `tus:`.
+
+```sh
+npm install
+npm run dev          # geliştirme
+npm run build        # out/ üretir (postbuild: önden yükleme düzeltmesi, ads.txt, assetlinks.json)
+npm run typecheck
+```
+
+### Ortak altyapı
+
+`next.config.ts`, `postcss.config.mjs`, `.gitattributes`, `public/_headers`, `scripts/postbuild.mjs`, `scripts/update-data.mjs` ve `src/lib/urlDurum.ts` çalışma alanındaki `_ortak/dosyalar/` kaynağından `node _ortak/senkron.mjs` ile kopyalanır. Bu dosyaları bu repoda değiştirmeyin.
+
+### Ortam değişkenleri
+
+`.env.example` dosyasına bakın. Yayın derlemesinde `NEXT_PUBLIC_SITE_URL` zorunludur (canonical, Open Graph, sitemap). Reklam kimliği yalnızca ortam değişkeninden gelir; `NEXT_PUBLIC_REKLAM_ONIZLEME=1` reklam yerlerini kesikli kutularla gösterir.
+
+## Kimlik
+
+Klinik petrol `#0B4F6C` (ana), mercan `#C2410C` (vurgu), zemin `#F4F7F9`; yoğun tablo, 6 px köşe, gölgesiz ince çizgiler; resmî “siz” dili. Amblem: ufka doğru daralan yol ve mercan hedef noktası (`src/components/BrandLogo.tsx`, `public/favicon.svg`).

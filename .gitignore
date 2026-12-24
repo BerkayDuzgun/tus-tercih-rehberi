@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+__pycache__/
+*.part
+.DS_Store
+
+# next dev her açılışta üretir
+AGENTS.md
