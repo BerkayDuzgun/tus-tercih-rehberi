@@ -3,7 +3,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { Kaynaklar } from "@/components/Kaynaklar";
 import { ProgramAyrinti } from "@/components/ProgramAyrinti";
 import { pageMeta } from "@/lib/site";
-import { veri } from "@/lib/veri";
+import { kurumlar, veri } from "@/lib/veri";
 
 /**
  * Tek şablon sayfa: program ayrıntısı ?p=<slug> ile istemcide çizilir. Program başına statik sayfa
@@ -20,9 +20,9 @@ export default function Sayfa() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:py-10">
       {/* Yükleme, hata ve sonuç durumları aynı en az yükseklikte: Kaynaklar görünür alanda kaymaz (CLS) */}
-      <div className="min-h-[100svh]"><ProgramAyrinti kisaltmalar={{ sinif: kisaltmalar.sinif, tur: kisaltmalar.tur }} dipnot={kaynak.dipnot} /></div>
+      <div className="min-h-[100svh]"><ProgramAyrinti kisaltmalar={{ sinif: kisaltmalar.sinif, tur: kisaltmalar.tur }} dipnot={kaynak.dipnot} kurumlar={kurumlar().map((g) => g.slug)} /></div>
       <AdSlot yer="icerik" />
-      <Kaynaklar />
+      <Kaynaklar ek />
     </div>
   );
 }

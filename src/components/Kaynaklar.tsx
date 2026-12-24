@@ -1,9 +1,9 @@
 import { veri } from "@/lib/veri";
 import { donemAdi } from "@/lib/bicim";
-import { DONEMLER } from "@/lib/model";
+import { DONEMLER, EK_DONEMLER } from "@/lib/model";
 
 /** Sayfanın dayandığı resmî belgeler; sayfa numarası verilirse belgedeki yeri gösterilir */
-export function Kaynaklar({ sayfa }: { sayfa?: { kontenjan?: number; sonuc?: number } }) {
+export function Kaynaklar({ sayfa, ek = false }: { sayfa?: { kontenjan?: number; sonuc?: number }; ek?: boolean }) {
   const { kaynak } = veri();
   const bag = "inline-flex min-h-11 items-center font-semibold text-petrol underline decoration-mercan/60 underline-offset-4";
   return (
@@ -14,6 +14,9 @@ export function Kaynaklar({ sayfa }: { sayfa?: { kontenjan?: number; sonuc?: num
         <li><a href={kaynak.ozel.url} className={bag} rel="noopener">2026-TUS 2. Dönem tercih kılavuzu</a> (ÖSYM)</li>
         {DONEMLER.map((d, i) => (
           <li key={d}><a href={kaynak.sonuc[d].url} className={bag} rel="noopener">{donemAdi(d)} en küçük ve en büyük puanlar</a>{i === 0 && sayfa?.sonuc && `, s. ${sayfa.sonuc}`} (ÖSYM)</li>
+        ))}
+        {ek && EK_DONEMLER.map((d) => (
+          <li key={d}><a href={kaynak.ek[d].url} className={bag} rel="noopener">{d.replace(" ek", "")} ek yerleştirme en küçük ve en büyük puanlar</a> (ÖSYM; ek satırı olan programlar için)</li>
         ))}
       </ul>
       <p className="mt-2">Belgeler 24.12.2026&apos;da okundu ve iki bağımsız yöntemle satır satır doğrulandı. Uzmanlık Yolu ÖSYM ile bağlantılı değildir; kesin bilgi için ÖSYM belgelerini esas alın.</p>

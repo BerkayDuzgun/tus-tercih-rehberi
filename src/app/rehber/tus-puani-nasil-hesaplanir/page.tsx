@@ -57,7 +57,7 @@ export default function Sayfa() {
       <p>Programlara, ilgili puanı <strong>{p.baraj} veya daha yüksek</strong> olanlar arasından seçme yapılır; puanı {p.baraj}&apos;ten düşük olanlar o puan türüyle öğrenci alan programların yerleştirmesine katılmaz (md. 5.5). Hangi dalın hangi puanla seçtiği kontenjan tablosunda yazılıdır; programın sayfasında “Puan türü” satırında görebilirsiniz.</p>
 
       <h2>Neden doğru-yanlış sayısından puan hesaplamıyoruz?</h2>
-      <p>{p.yayimlanmayanlar} Ortalama ve standart sapmayı tahmin ederek hesaplanan bir puan sizi yanıltabilir. Bu yüzden <Link href="/">arama ekranında</Link> ÖSYM sonuç belgenizdeki K veya T puanını girmenizi istiyoruz; geçen dönemin en küçük puanıyla farkı 1 puandan azsa sonuç “sınırda, kesin değil” diye gösterilir.</p>
+      <p>{p.yayimlanmayanlar} Ortalama ve standart sapmayı tahmin ederek hesaplanan bir puan sizi yanıltabilir. Bu yüzden <Link prefetch={false} href="/">arama ekranında</Link> ÖSYM sonuç belgenizdeki K veya T puanını girmenizi istiyoruz; geçen dönemin en küçük puanıyla farkı 1 puandan azsa sonuç “sınırda, kesin değil” diye gösterilir.</p>
 
       <AdSlot yer="icerik" />
       <h2>Kaynak</h2>

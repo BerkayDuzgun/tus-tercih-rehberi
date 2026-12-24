@@ -24,7 +24,7 @@ export default function Sayfa() {
               const o = ortanca(genel.map(sonTaban).filter((x): x is number => x !== null));
               return (
                 <tr key={d.slug}>
-                  <td className="bas"><Link href={`/dal/${d.slug}/`} className="inline-flex min-h-11 items-center font-semibold text-petrol underline decoration-cizgi-koyu underline-offset-4 md:min-h-0">{dalAdi(d.ad)}</Link></td>
+                  <td className="bas"><Link prefetch={false} href={`/dal/${d.slug}/`} className="inline-flex min-h-11 items-center font-semibold text-petrol underline decoration-cizgi-koyu underline-offset-4 md:min-h-0">{dalAdi(d.ad)}</Link></td>
                   <td data-etiket="Program:" className="sayi">{sayi(d.programlar.length)}</td>
                   <td data-etiket="Kontenjan:" className="sayi">{sayi(d.programlar.reduce((t, p) => t + p.kontenjan, 0))}</td>
                   <td data-etiket="Ortanca taban (genel, 2026/2):" className="sayi">{puan(o)}</td>

@@ -144,8 +144,9 @@ def kontenjan(donem: str, ozel: set[str]) -> dict:
 
 
 def main() -> None:
-    sonuclar = {d: sonuc(d) for d in ("2025-1", "2025-2", "2026-1", "2026-2")}
-    for d in ("2026-1", "2026-2"):
+    sonuclar = {d: sonuc(d) for d in ("2025-1", "2025-2", "2026-1", "2026-2", "2026-1-ek", "2026-2-ek")}
+    # 2026/2 ek kontenjan tablosu ÖSYM'de yayımlanmadı; yalnız sonuç tablosu denetlenir.
+    for d in ("2026-1", "2026-2", "2026-1-ek"):
         oz = oku(f"ozel-kosullar-{d}")
         ortak(f"ozel-kosullar-{d}", oz)
         if not oz["kosullar"]:
@@ -178,6 +179,19 @@ def main() -> None:
     for p in oku("kontenjan-2026-2")["programlar"]:
         if p["tur"] not in lejant["tur"] or p["sinif"] not in lejant["sinif"]:
             hata(f"kontenjan-2026-2 {p['kod']}: tür {p['tur']!r} ya da sınıf {p['sinif']!r} kısaltmalarda yok")
+    # Ek tablo kendi son sayfasındaki "TANIM ve KISALTMALAR" lejantına göre denetlenir
+    # (2026/1 lejantında 2026/2'de olmayan SBA ve MSB de var).
+    ek = oku("kontenjan-2026-1-ek")
+    son = [s.strip() for s in pymupdf.open(HAM / ek["kaynak"]["dosya"])[-1].get_text().splitlines()]
+    for p in ek["programlar"]:
+        def var(x: str) -> bool:
+            # Lejantta kod kendi satırında; uzun adlar büyük harfle ve satır bölünmüş yazılabiliyor.
+            if any(l == x or l.startswith(x + " ") for l in son):
+                return True
+            buyuk = lambda m: " ".join(m.replace("i", "İ").replace("ı", "I").upper().split())
+            return len(x) > 3 and buyuk(x) in buyuk(" ".join(son))
+        if not (var(p["tur"]) and var(p["sinif"])):
+            hata(f"kontenjan-2026-1-ek {p['kod']}: tür {p['tur']!r} ya da sınıf {p['sinif']!r} belgenin lejantında yok")
     for n in notlar[:10]:
         print("not:", n)
     if hatalar:

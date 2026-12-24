@@ -17,7 +17,7 @@ export function TabloNotu({ programlar, kurumAdlari = false }: { programlar: Pro
         ))}
       </dl>
       {eslesmeyen && (
-        <p className="mt-2">“eşleşmedi”: program 2026-TUS 1. Dönem tablosunda aynı kurum, dal ve kontenjan türüyle tek bir satırda bulunamadı; bu yüzden o dönemin puanı gösterilmiyor (<Link href="/hakkinda/" className="underline underline-offset-4">nasıl eşleştirildiği</Link>).</p>
+        <p className="mt-2">“eşleşmedi”: program 2026-TUS 1. Dönem tablosunda aynı kurum, dal ve kontenjan türüyle tek bir satırda bulunamadı; bu yüzden o dönemin puanı gösterilmiyor (<Link prefetch={false} href="/hakkinda/" className="underline underline-offset-4">nasıl eşleştirildiği</Link>).</p>
       )}
     </div>
   );

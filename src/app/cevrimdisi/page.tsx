@@ -14,8 +14,8 @@ export default function Sayfa() {
       <h1>İnternet bağlantısı yok</h1>
       <p>Bu sayfa şu anda açılamadı. Ana sayfa, tercih taslağınız ve daha önce açtığınız sayfalar bağlantı olmadan da görüntülenebilir; bağlantı gelince sayfayı yenileyin.</p>
       <ul className="mt-4 flex list-none! flex-wrap gap-2 pl-0!">
-        <li><Link href="/" prefetch={false} className="dg-sade no-underline!">Ana sayfa</Link></li>
-        <li><Link href="/tercihlerim/" prefetch={false} className="dg-sade no-underline!">Tercih taslağım</Link></li>
+        <li><Link prefetch={false} href="/" className="dg-sade no-underline!">Ana sayfa</Link></li>
+        <li><Link prefetch={false} href="/tercihlerim/" className="dg-sade no-underline!">Tercih taslağım</Link></li>
       </ul>
     </div>
   );

@@ -70,6 +70,10 @@
   .yigin td { @apply border-b border-cizgi px-3 py-2 align-top; }
   .yigin .sayi { @apply text-right font-mono whitespace-nowrap; }
   .yigin tbody th { @apply border-b border-cizgi bg-transparent px-3 py-2 text-left text-sm font-semibold text-metin; }
+  /* Ek yerleştirme satırı: ana dönem satırının altında, ayrı zemin ve etiketle (ana tabanla karışmasın) */
+  .yigin tr.ek > * { @apply bg-kart-2; }
+  .yigin tr.ek th { @apply border-l-4 border-l-mercan font-normal; }
+  .yigin tr.ek th b { @apply block font-mono text-[11px] font-semibold tracking-[0.06em] text-mercan uppercase; }
   .kurum-liste a { @apply flex min-h-11 flex-col justify-center rounded-md border border-cizgi bg-kart px-3 py-2 hover:border-petrol; }
   .kurum-liste b { @apply font-semibold text-petrol; }
   .kurum-liste small { @apply text-sm text-soluk; }
@@ -107,6 +111,10 @@
     .yigin td.sayi { @apply text-left; }
     .yigin td[data-etiket]::before { content: attr(data-etiket); @apply block font-sans text-xs font-semibold whitespace-normal text-soluk; }
   }
+  /* Ekran dışındaki uzun liste ve tabloların yerleşimi kaydırılana dek ertelenir; --satir tahmini yükseklik içindir
+     ("auto": bir kez çizilince gerçek yükseklik hatırlanır) */
+  .cv { content-visibility: auto; contain-intrinsic-size: auto calc(var(--satir, 20) * 2.75rem + 3rem); }
+  @media (max-width: 47.99rem) { .cv { contain-intrinsic-size: auto calc(var(--satir, 20) * 9rem); } }
   /* Uzun yazı sayfaları (yasal metinler, SSS, rehber) */
   .yazi { @apply mx-auto max-w-3xl px-4 py-8 leading-relaxed; }
   .yazi h1 { @apply mb-3 text-3xl font-extrabold text-petrol md:text-4xl; }

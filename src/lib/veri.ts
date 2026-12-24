@@ -5,8 +5,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
-  DONEMLER, addanAlan, donemOzeti, kurumKisa, programlariKur, slugla, sonTaban,
-  type Donem, type DonemOzeti, type HamVeri, type KontenjanSatiri, type Program, type SonucSatiri,
+  DONEMLER, EK_DONEMLER, addanAlan, donemOzeti, uclar, kurumKisa, programlariKur, slugla, sonTaban,
+  type Donem, type DonemOzeti, type EkDonem, type HamVeri, type KontenjanSatiri, type Program, type SonucSatiri,
 } from "./model";
 
 const KLASOR = path.join(process.cwd(), "data", "json");
@@ -30,7 +30,7 @@ export type Takvim = {
 };
 export type Kisaltmalar = { kaynak: string; sinif: Record<string, string>; tur: Record<string, string> };
 
-const dosyaAdi = (d: Donem) => d.replace("/", "-");
+const dosyaAdi = (d: Donem | EkDonem) => d.replace("/", "-").replace(" ", "-");
 
 let onbellek: ReturnType<typeof kur> | null = null;
 
@@ -40,9 +40,11 @@ function kur() {
     "2026/1": json<KontenjanDosyasi>("kontenjan-2026-1.json"),
   };
   const sonucDosya = Object.fromEntries(DONEMLER.map((d) => [d, json<SonucDosyasi>(`sonuc-${dosyaAdi(d)}.json`)])) as Record<Donem, SonucDosyasi>;
+  const ekDosya = Object.fromEntries(EK_DONEMLER.map((d) => [d, json<SonucDosyasi>(`sonuc-${dosyaAdi(d)}.json`)])) as Record<EkDonem, SonucDosyasi>;
   const ham: HamVeri = {
     kontenjan: { "2026/2": kontenjanDosya["2026/2"].programlar, "2026/1": kontenjanDosya["2026/1"].programlar },
     sonuc: Object.fromEntries(DONEMLER.map((d) => [d, sonucDosya[d].programlar])) as Record<Donem, SonucSatiri[]>,
+    ek: Object.fromEntries(EK_DONEMLER.map((d) => [d, ekDosya[d].programlar])) as Record<EkDonem, SonucSatiri[]>,
   };
   const programlar = programlariKur(ham);
   const ozel = json<OzelDosyasi>("ozel-kosullar-2026-2.json");
@@ -54,6 +56,9 @@ function kur() {
       sonuc: Object.fromEntries(DONEMLER.map((d) => [d, sonucDosya[d].kaynak])) as Record<Donem, Kaynak>,
       ozel: ozel.kaynak,
       dipnot: sonucDosya["2026/2"].dipnot,
+      ek: Object.fromEntries(EK_DONEMLER.map((d) => [d, ekDosya[d].kaynak])) as Record<EkDonem, Kaynak>,
+      ekKontenjan: json<KontenjanDosyasi>("kontenjan-2026-1-ek.json").kaynak,
+      ekKilavuz: json<OzelDosyasi>("ozel-kosullar-2026-1-ek.json").kaynak,
     },
     ozel: ozel.kosullar,
     ham,
@@ -90,8 +95,23 @@ export function donemOzetleri(suz: (ad: string) => boolean): DonemOzeti[] {
   return DONEMLER.map((d) => donemOzeti(d, veri().ham.sonuc[d].filter((s) => suz(s.ad))));
 }
 export const dalOzetleri = (alan: string) => donemOzetleri((ad) => addanAlan(ad) === alan);
+/** Dalın her dönemde en yüksek ve en düşük tabanlı 3 genel kontenjanlı programı (o dönemin kendi tablosundan) */
+export const dalUclari = (alan: string) =>
+  DONEMLER.map((d) => ({ donem: d, ...uclar(veri().ham.sonuc[d].filter((s) => addanAlan(s.ad) === alan)) }));
 
 /** En son dönem puanına göre (yüksekten düşüğe; puansızlar sonda) sıralı kopya */
 export function tabanaGore(ps: Program[]): Program[] {
   return [...ps].sort((a, b) => (sonTaban(b) ?? -1) - (sonTaban(a) ?? -1) || a.kurum.localeCompare(b.kurum, "tr"));
+}
+
+/** data/raw/KAYNAKLAR.txt: "dosya.pdf <- https://..." satırlarından ÖSYM belge adresi (yoksa derleme durur) */
+let kaynakListesi: Map<string, string> | null = null;
+export function belgeAdresi(dosya: string): string {
+  kaynakListesi ??= new Map(
+    readFileSync(path.join(process.cwd(), "data", "raw", "KAYNAKLAR.txt"), "utf-8").split(/\r?\n/)
+      .map((l) => l.split(" <- ")).filter((p) => p.length === 2).map(([d, u]) => [d!.trim(), u!.trim()]),
+  );
+  const u = kaynakListesi.get(dosya);
+  if (!u) throw new Error(`KAYNAKLAR.txt içinde adres yok: ${dosya}`);
+  return u;
 }

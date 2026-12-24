@@ -8,6 +8,9 @@ import { dallar, iller, kurumlar, veri } from "@/lib/veri";
 export const metadata = pageMeta("TUS kontenjan ve taban puanları – Uzmanlık Yolu",
   "TUS kontenjan tablosundaki programları dala, ile ve kurum türüne göre süzün; ÖSYM'nin yayımladığı en küçük ve en büyük puanları ve özel koşulları görün.", "/");
 
+/** Arama süzgeçlerinin seçenekleri: indeksle aynı değerler, Türkçe sıralı (indeks istemcide sonradan yüklenir) */
+const secenekler = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, "tr"));
+
 export default function Sayfa() {
   const v = veri();
   const kont = v.programlar.reduce((t, p) => t + p.kontenjan, 0);
@@ -31,7 +34,7 @@ export default function Sayfa() {
         her programın 2025–2026 yerleştirmelerindeki en küçük ve en büyük puanlarını ve özel koşullarını görün. Veriler ÖSYM belgelerinden aktarıldı.
       </p>
 
-      <div className="mt-6"><Arama /></div>
+      <div className="mt-6"><Arama dallar={secenekler(v.programlar.map((p) => p.alan))} iller={secenekler(v.programlar.map((p) => p.il))} /></div>
 
       <section className="mt-12 grid gap-4 md:grid-cols-3" aria-label="Göz atın">
         {[
@@ -51,12 +54,12 @@ export default function Sayfa() {
           <h2 className="font-bold">Sonraki sınav</h2>
           <p className="mt-1 text-sm">{sonraki.ad}: başvuru {tarih(sonraki.basvuru[0])} – {tarih(sonraki.basvuru[1])}, sınav {tarih(sonraki.sinav)}, sonuç {tarih(sonraki.sonuc)}.</p>
           <p className="mt-1 text-xs text-soluk">ÖSYM sınav takvimi, 24.12.2026&apos;da okundu.</p>
-          <Link href="/rehber/tus-2027-takvimi/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-petrol underline underline-offset-4">2027 takvimi</Link>
+          <Link prefetch={false} href="/rehber/tus-2027-takvimi/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-petrol underline underline-offset-4">2027 takvimi</Link>
         </div>
         <div className="yuzey p-4">
           <h2 className="font-bold">Puan nasıl hesaplanır?</h2>
           <p className="mt-1 text-sm">K ve T puanının ağırlıkları, 85 üzerinden dönüşüm formülü ve netten neden kesin puan hesaplanamadığı.</p>
-          <Link href="/rehber/tus-puani-nasil-hesaplanir/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-petrol underline underline-offset-4">Puan hesaplama rehberi</Link>
+          <Link prefetch={false} href="/rehber/tus-puani-nasil-hesaplanir/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-petrol underline underline-offset-4">Puan hesaplama rehberi</Link>
         </div>
       </section>
     </div>

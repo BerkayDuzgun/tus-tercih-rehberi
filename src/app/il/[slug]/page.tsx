@@ -35,7 +35,7 @@ export default async function Sayfa(p: Params) {
   return (
     <article className="mx-auto max-w-5xl px-4 py-6 md:py-10">
       <JsonLd veri={kirinti([["Ana sayfa", "/"], ["İller", "/il/"], [ilAdi(g.ad), `/il/${g.slug}/`]])} />
-      <nav aria-label="Konum" className="text-sm text-soluk"><Link href="/" className="underline underline-offset-4">Ana sayfa</Link><span aria-hidden="true"> › </span><Link href="/il/" className="underline underline-offset-4">İller</Link></nav>
+      <nav aria-label="Konum" className="text-sm text-soluk"><Link prefetch={false} href="/" className="underline underline-offset-4">Ana sayfa</Link><span aria-hidden="true"> › </span><Link prefetch={false} href="/il/" className="underline underline-offset-4">İller</Link></nav>
       <h1 className="mt-4 text-3xl leading-tight font-extrabold text-petrol md:text-4xl">{ilAdi(g.ad)} TUS kontenjanları</h1>
       <p className="mt-3 max-w-3xl">2026-TUS 2. Dönem kontenjan tablosunda {ilAdi(g.ad)} ilinde <strong>{sayi(kurumlar.size)}</strong> kurumda <strong>{sayi(g.programlar.length)}</strong> program ve toplam <strong>{sayi(kont)}</strong> kontenjan var.</p>
 
@@ -47,7 +47,7 @@ export default async function Sayfa(p: Params) {
           <tbody>
             {[...kurumlar].sort((a, b) => b[1].length - a[1].length).map(([k, ps]) => (
               <tr key={k}>
-                <td className="bas"><Link href={`/kurum/${slugla(kurumKisa(k))}/`} className={bag}>{k}</Link></td>
+                <td className="bas"><Link prefetch={false} href={`/kurum/${slugla(kurumKisa(k))}/`} className={bag}>{k}</Link></td>
                 <td data-etiket="Program:" className="sayi">{sayi(ps.length)}</td>
                 <td data-etiket="Kontenjan:" className="sayi">{sayi(ps.reduce((t, x) => t + x.kontenjan, 0))}</td>
               </tr>
@@ -68,7 +68,7 @@ export default async function Sayfa(p: Params) {
               const t = ps.filter((x) => !x.ybu).map(sonTaban).filter((x): x is number => x !== null);
               return (
                 <tr key={d}>
-                  <td className="bas"><Link href={`/dal/${slugla(d)}/`} className={bag}>{dalAdi(d)}</Link></td>
+                  <td className="bas"><Link prefetch={false} href={`/dal/${slugla(d)}/`} className={bag}>{dalAdi(d)}</Link></td>
                   <td data-etiket="Program:" className="sayi">{sayi(ps.length)}</td>
                   <td data-etiket="Kontenjan:" className="sayi">{sayi(ps.reduce((s, x) => s + x.kontenjan, 0))}</td>
                   <td data-etiket="En yüksek taban:" className="sayi">{puan(t.length ? Math.max(...t) : null)}</td>

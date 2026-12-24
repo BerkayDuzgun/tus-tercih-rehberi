@@ -37,7 +37,7 @@ export default function Sayfa() {
       <p>{SITE.name}&apos;nun Google Play&apos;deki Android uygulaması bu siteyi cihazınızdaki Chrome tarayıcısı üzerinden açar (Trusted Web Activity). Uygulama ayrıca veri toplamaz; girdiğiniz bilgiler yukarıda anlatıldığı gibi yalnızca cihazınızda tutulur. Çerez ve reklam tercihleri sitedekiyle aynıdır ve bu sayfada anlatılan biçimde işler.</p>
 
       <h2>Onayınızı geri alma</h2>
-      <p>Verdiğiniz yanıtı istediğiniz zaman değiştirebilirsiniz: her sayfanın alt bilgisindeki “Çerez tercihleri” bağlantısı sizi <Link href="/cerez-politikasi/#onay">çerez politikasındaki</Link> “Çerez tercihimi yeniden sor” düğmesine götürür.</p>
+      <p>Verdiğiniz yanıtı istediğiniz zaman değiştirebilirsiniz: her sayfanın alt bilgisindeki “Çerez tercihleri” bağlantısı sizi <Link prefetch={false} href="/cerez-politikasi/#onay">çerez politikasındaki</Link> “Çerez tercihimi yeniden sor” düğmesine götürür.</p>
 
       <h2>Paylaşım</h2>
       <p>Paylaşım düğmelerine bastığınızda taslağın metni veya bağlantısı yalnızca sizin seçtiğiniz uygulamaya aktarılır.</p>

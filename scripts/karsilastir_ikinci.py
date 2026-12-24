@@ -41,7 +41,7 @@ def csv_oku(klasor: Path, ad: str) -> list[dict]:
 def main() -> None:
     klasor = Path(sys.argv[1]) if len(sys.argv) > 1 else KOK / "data" / "dogrulama" / "cikti"
     toplam_fark = 0
-    for donem in ("2026-1", "2026-2"):
+    for donem in ("2026-1", "2026-2", "2026-1-ek"):
         j = json.loads((VERI / f"kontenjan-{donem}.json").read_text(encoding="utf-8"))["programlar"]
         c = csv_oku(klasor, f"kontenjan_{donem.replace('-', '_')}")
         fark = 0
@@ -70,7 +70,7 @@ def main() -> None:
                         print(f"kontenjan {donem} {a['kod']} {ad}: {x!r} / {y!r}")
         print(f"kontenjan {donem}: {len(j)} satır × 12 hücre, fark {fark}")
         toplam_fark += fark
-    for donem in ("2025-1", "2025-2", "2026-1", "2026-2"):
+    for donem in ("2025-1", "2025-2", "2026-1", "2026-2", "2026-1-ek", "2026-2-ek"):
         j = json.loads((VERI / f"sonuc-{donem}.json").read_text(encoding="utf-8"))["programlar"]
         c = csv_oku(klasor, f"sonuc_{donem.replace('-', '_')}")
         fark = 0

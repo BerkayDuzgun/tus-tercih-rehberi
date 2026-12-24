@@ -6,20 +6,26 @@ import { indeksiAl, programYolu, type Satir } from "@/lib/indeks";
 import { useListe } from "@/lib/store";
 
 const EN_COK = 4;
+const BOS_HARITA = new Map<string, Satir>();
 
 /** En çok 4 programı yan yana gösterir. Seçim ?p=slug,slug ile adreste tutulur; boşsa taslağın ilk 4'ü önerilir */
 export function Karsilastirma() {
   const liste = useListe();
-  const [satirlar, setSatirlar] = useState<Map<string, Satir> | null>(null);
+  const [yuklenen, setSatirlar] = useState<Map<string, Satir> | null>(null);
+  const [hazir, setHazir] = useState(false);
   const [secili, setSecili] = useState<string[] | null>(null);
   const [hata, setHata] = useState(false);
 
   const yukle = () => { setHata(false); indeksiAl().then((xs) => setSatirlar(new Map(xs.map((s) => [s.slug, s]))), () => setHata(true)); };
-  useEffect(yukle, []);
   useEffect(() => {
     const p = new URLSearchParams(location.search).get("p");
     setSecili(p ? p.split(",").filter(Boolean).slice(0, EN_COK) : null);
+    setHazir(true);
   }, []);
+  // Arama indeksi (336 KB) yalnızca karşılaştırılacak ya da taslakta program varsa indirilir
+  const gerek = liste.length > 0 || (secili?.length ?? 0) > 0;
+  useEffect(() => { if (gerek && !yuklenen) yukle(); }, [gerek]); // eslint-disable-line react-hooks/exhaustive-deps
+  const satirlar = hazir && !gerek ? BOS_HARITA : yuklenen;
   const sec = (xs: string[]) => {
     setSecili(xs);
     history.replaceState(history.state, "", xs.length ? `${location.pathname}?p=${xs.join(",")}` : location.pathname);
@@ -60,7 +66,7 @@ export function Karsilastirma() {
       )}
 
       {gosterilen.length < 2 ? (
-        <p className="not mt-5">Karşılaştırmak için en az iki program seçin. Programları <Link href="/" className="font-semibold underline">arama ekranından</Link> taslağınıza ekleyebilirsiniz.</p>
+        <p className="not mt-5">Karşılaştırmak için en az iki program seçin. Programları <Link prefetch={false} href="/" className="font-semibold underline">arama ekranından</Link> taslağınıza ekleyebilirsiniz.</p>
       ) : (
         <>
         {/* İki program dar ekrana sığar; üç-dört programda tablo yana kayar, etiket sütunu sabit kalır */}
@@ -73,7 +79,7 @@ export function Karsilastirma() {
                 <td />
                 {gosterilen.map((x) => (
                   <th key={x.slug} scope="col" className="align-top">
-                    <Link href={programYolu(x.slug)} className="inline-flex min-h-11 items-center underline underline-offset-4">{dalAdi(x.dal)}</Link>
+                    <Link prefetch={false} href={programYolu(x.slug)} className="inline-flex min-h-11 items-center underline underline-offset-4">{dalAdi(x.dal)}</Link>
                     <span className="mt-1 block font-normal text-metin">{x.kurum}</span>
                   </th>
                 ))}

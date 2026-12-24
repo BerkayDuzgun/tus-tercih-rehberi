@@ -27,6 +27,17 @@ export type Gecmis =
   | { donem: Donem; eslesti: true; kontenjan: number; yerlesen: number; bos: number; enKucuk: number | null; enBuyuk: number | null; birlikte: boolean; sayfa: number }
   | { donem: Donem; eslesti: false; neden: "yok" | "belirsiz" };
 
+/** Ek yerleştirme dönemleri. 2026/1 ek için kontenjan tablosu da var; 2026/2 ek için yalnız sonuç tablosu yayımlandı. */
+export const EK_DONEMLER = ["2026/2 ek", "2026/1 ek"] as const;
+export type EkDonem = (typeof EK_DONEMLER)[number];
+
+/**
+ * Ek yerleştirme sonucu. Ek kodlar aynı dönemin ana kodlarıyla birebir aynıdır (validate: 2026/1 ek'te kod ve
+ * tam anahtar 901/901, 2026/2 ek'te kod + ad + tür 774/774). Ek puanlar ana yerleştirme tabanı değildir:
+ * ek yerleştirmeye yalnız ana yerleştirmede hiçbir programa yerleşmemiş adaylar katılır (başvuru kılavuzu böl. 7).
+ */
+export type Ek = { donem: EkDonem; kontenjan: number; yerlesen: number; bos: number; enKucuk: number | null; enBuyuk: number | null; sayfa: number };
+
 export type Program = {
   slug: string; kod: string; kurum: string; il: string; alan: string; tur: string; sinif: string;
   puanTuru: "K" | "T"; ybu: boolean; kontenjan: number;
@@ -34,6 +45,13 @@ export type Program = {
   /** Program adı sonuç belgesindeki gibi: "Kurum (İL)/ALAN" */
   ad: string;
   gecmis: Gecmis[];
+  /** Yalnız programın ek yerleştirme tablosunda satırı olan dönemler */
+  ek: Ek[];
+  /**
+   * Aynı dal, puan türü ve kontenjan türündeki, 2026/2 puanı oluşan programlar arasında bu programın en küçük
+   * puan sırası (1 = en yüksek), program sayısı ve en küçük puanların ortancası. Programın puanı yoksa null.
+   */
+  dalda: { sira: number; toplam: number; ortanca: number | null } | null;
 };
 
 const TR: Record<string, string> = { ç: "c", ğ: "g", ı: "i", i: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
@@ -140,7 +158,12 @@ function adIndeksi(satirlar: SonucSatiri[]) {
 export type HamVeri = {
   kontenjan: Record<"2026/2" | "2026/1", KontenjanSatiri[]>;
   sonuc: Record<Donem, SonucSatiri[]>;
+  ek: Record<EkDonem, SonucSatiri[]>;
 };
+
+function ekSatiri(donem: EkDonem, s: SonucSatiri | undefined): Ek[] {
+  return s ? [{ donem, kontenjan: s.kontenjan, yerlesen: s.yerlesen, bos: s.bos, enKucuk: s.enKucuk, enBuyuk: s.enBuyuk, sayfa: s.sayfa }] : [];
+}
 
 /** 2026/2 kontenjan tablosundaki her program için geçmiş dahil sayfa modeli */
 export function programlariKur(v: HamVeri): Program[] {
@@ -152,9 +175,11 @@ export function programlariKur(v: HamVeri): Program[] {
   const sonuc261 = new Map(v.sonuc["2026/1"].map((s) => [s.kod, s]));
   // 2025: yalnızca ad + tür tekse
   const ad262 = adIndeksi(v.sonuc["2026/2"]);
+  const ek262 = new Map(v.ek["2026/2 ek"].map((s) => [s.kod, s]));
+  const ek261 = new Map(v.ek["2026/1 ek"].map((s) => [s.kod, s]));
   const ad25 = { "2025/2": adIndeksi(v.sonuc["2025/2"]), "2025/1": adIndeksi(v.sonuc["2025/1"]) };
 
-  return guncel.map((k, i) => {
+  const ps: Program[] = guncel.map((k, i) => {
     const s = sonuc262.get(k.kod);
     if (!s) throw new Error(`2026/2 sonucu yok: ${k.kod}`);
     const gecmis: Gecmis[] = [gecmisSatiri("2026/2", s)];
@@ -173,8 +198,32 @@ export function programlariKur(v: HamVeri): Program[] {
       puanTuru: k.puanTuru === "T" ? "T" : "K", ybu: k.genel === null, kontenjan: (k.genel ?? k.ybu)!,
       protokolUniversite: k.protokolUniversite, protokolFakulte: k.protokolFakulte, ozel: k.ozel, sayfa: k.sayfa,
       ad: s.ad, gecmis,
+      ek: [...ekSatiri("2026/2 ek", ek262.get(k.kod)), ...ekSatiri("2026/1 ek", s261 && eski ? ek261.get(eski) : undefined)],
+      dalda: null,
     };
   });
+  const grup = new Map<string, number[]>();
+  for (const p of ps) {
+    const t = sonTaban(p);
+    if (t === null) continue;
+    const a = `${p.alan}|${p.puanTuru}|${p.ybu}`;
+    grup.set(a, [...(grup.get(a) ?? []), t]);
+  }
+  for (const p of ps) {
+    const t = sonTaban(p);
+    if (t === null) continue;
+    const xs = grup.get(`${p.alan}|${p.puanTuru}|${p.ybu}`)!;
+    p.dalda = { sira: xs.filter((x) => x > t).length + 1, toplam: xs.length, ortanca: ortanca(xs) };
+  }
+  return ps;
+}
+
+/**
+ * Program adresinden kurum parçasının adı: kurum adresleri arasında programın adresine "-" sınırında önek
+ * olanların en uzunu (program adresi kurum adresiyle başlar; bkz. sluglar). Birim testi her program için doğrular.
+ */
+export function kurumAdayi(programSlug: string, kurumSluglari: readonly string[]): string[] {
+  return kurumSluglari.filter((k) => programSlug.startsWith(k + "-")).sort((a, b) => b.length - a.length);
 }
 
 /** Sonuç belgesindeki program adından dal: son "/" işaretinden sonrası */
@@ -185,6 +234,8 @@ export function addanAlan(ad: string): string {
 export type DonemOzeti = {
   donem: Donem; program: number; kontenjan: number; yerlesen: number; bos: number;
   puanli: number; enDusuk: number | null; enYuksek: number | null; ortanca: number | null;
+  /** En küçük puanların (tabanların) en yükseği; enDusuk ile birlikte taban aralığı */
+  tabanEnYuksek: number | null;
 };
 
 export function ortanca(xs: number[]): number | null {
@@ -207,7 +258,27 @@ export function donemOzeti(donem: Donem, satirlar: SonucSatiri[]): DonemOzeti {
     enDusuk: puan.length ? Math.min(...puan) : null,
     enYuksek: buyuk.length ? Math.max(...buyuk) : null,
     ortanca: ortanca(puan),
+    tabanEnYuksek: puan.length ? Math.max(...puan) : null,
   };
+}
+
+/** Boş kalan kontenjanın kontenjana oranı (yüzde); kontenjan 0 ise null */
+export function bosOrani(o: Pick<DonemOzeti, "kontenjan" | "bos">): number | null {
+  return o.kontenjan > 0 ? (100 * o.bos) / o.kontenjan : null;
+}
+
+export type Uc = { ad: string; enKucuk: number };
+/**
+ * Bir dönemin satırlarından en yüksek ve en düşük en küçük puanlı programlar (yalnız genel kontenjan, puanı
+ * oluşanlar). Program 6'dan azsa listeler çakışmaz: düşük listesi yüksek listesinde olmayanlardan alınır.
+ */
+export function uclar(satirlar: SonucSatiri[], n = 3): { yuksek: Uc[]; dusuk: Uc[] } {
+  const s = satirlar
+    .filter((x) => x.kontenjanTuru === "Genel" && x.enKucuk !== null)
+    .map((x) => ({ ad: x.ad, enKucuk: x.enKucuk! }))
+    .sort((a, b) => b.enKucuk - a.enKucuk || a.ad.localeCompare(b.ad, "tr"));
+  const yuksek = s.slice(0, n);
+  return { yuksek, dusuk: s.slice(Math.max(n, s.length - n)).reverse() };
 }
 
 /** En son dönemin (2026/2) en küçük puanı; yoksa null */

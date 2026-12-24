@@ -17,7 +17,8 @@ export default function Sayfa() {
         En çok {TERCIH_SINIRI} program ekleyebilirsiniz (2026-TUS başvuru kılavuzu md. 5.7: adaylar en fazla 30 tercih yapabilir). Yerleştirmede yeterli puan koşuluyla tercih sırası da önem taşır; programları en çok istediğinizden başlayarak sıralayın.
         Bu taslak yalnızca hazırlıktır: tercihler ÖSYM Aday İşlemleri Sistemi&apos;nden, tercih süresi içinde yapılır.
       </p>
-      <div className="mt-6"><TercihListesi /></div>
+      {/* Yükseklik ayrılır: taslak yüklenince alt bilgi ekranda kaymaz (CLS) */}
+      <div className="mt-6 min-h-[100svh]"><TercihListesi /></div>
     </div>
   );
 }

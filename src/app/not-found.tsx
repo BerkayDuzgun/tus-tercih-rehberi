@@ -13,7 +13,7 @@ export default function Yok() {
       <p className="etiket -mt-1 font-mono">Hata 404</p>
       <p>Aradığınız adres taşınmış veya hatalı yazılmış olabilir.</p>
       <ul className="mt-4 flex list-none! flex-wrap gap-2 pl-0!">
-        {DIZIN.map(([h, a]) => <li key={h}><Link href={h} prefetch={false} className="dg-sade no-underline!">{a}</Link></li>)}
+        {DIZIN.map(([h, a]) => <li key={h}><Link prefetch={false} href={h} className="dg-sade no-underline!">{a}</Link></li>)}
       </ul>
     </div>
   );

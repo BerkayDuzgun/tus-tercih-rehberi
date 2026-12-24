@@ -1,16 +1,16 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { DurumRozeti, KESIN_DEGIL } from "@/components/DurumRozeti";
 import { ListeDugmesi } from "@/components/ListeDugmesi";
 import { durum as puanDurumu } from "@/lib/arama";
 import { usePuanlar } from "@/lib/store";
 import { dalAdi, donemAdi, ilAdi, puan, sayi } from "@/lib/bicim";
-import { indeksiAl, programYolu, type KurumParcasi, type Satir } from "@/lib/indeks";
-import { kurumKisa, ortanca, slugla, sonTaban, type Program } from "@/lib/model";
+import { programYolu, type KurumParcasi } from "@/lib/indeks";
+import { kurumAdayi, kurumKisa, slugla, sonTaban, type Program } from "@/lib/model";
 
 type Kisaltmalar = { sinif: Record<string, string>; tur: Record<string, string> };
-type Durum = { tur: "yukleniyor" } | { tur: "yok" } | { tur: "hata" } | { tur: "hazir"; p: Program; parca: KurumParcasi; dal: Satir[] };
+type Durum = { tur: "yukleniyor" } | { tur: "yok" } | { tur: "hata" } | { tur: "hazir"; p: Program; parca: KurumParcasi };
 
 const parcalar = new Map<string, Promise<KurumParcasi>>();
 function parcaAl(slug: string) {
@@ -23,9 +23,10 @@ function parcaAl(slug: string) {
 
 /**
  * Program ayrıntısı. Adres /program/?p=<slug>; slug kontenjan tablosunun tam anahtarından kurulur ve
- * dönemden döneme değişen program kodundan bağımsızdır. Veri: arama indeksi + kurumun ayrıntı parçası.
+ * dönemden döneme değişen program kodundan bağımsızdır. Veri: yalnızca kurumun ayrıntı parçası (birkaç KB); kurum,
+ * program adresinin önekinden bulunur (kurumAdayi). Daldaki sıra derlemede hesaplanır (Program.dalda).
  */
-export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmalar; dipnot: string | null }) {
+export function ProgramAyrinti({ kisaltmalar, dipnot, kurumlar }: { kisaltmalar: Kisaltmalar; dipnot: string | null; kurumlar: string[] }) {
   const [d, setD] = useState<Durum>({ tur: "yukleniyor" });
   const [slug, setSlug] = useState<string | null>(null);
   const [deneme, setDeneme] = useState(0);
@@ -48,18 +49,17 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
     setD({ tur: "yukleniyor" });
     (async () => {
       try {
-        const xs = await indeksiAl();
-        const s = xs.find((x) => x.slug === slug);
-        if (!s) { if (!iptal) setD({ tur: "yok" }); return; }
-        const parca = await parcaAl(slugla(kurumKisa(s.kurum)));
-        const p = parca.programlar.find((x) => x.slug === slug);
-        if (iptal) return;
-        if (!p) { setD({ tur: "yok" }); return; }
-        setD({ tur: "hazir", p, parca, dal: xs.filter((x) => x.dal === s.dal && x.puanTuru === s.puanTuru && x.ybu === s.ybu) });
+        for (const k of kurumAdayi(slug, kurumlar)) {
+          const parca = await parcaAl(k);
+          const p = parca.programlar.find((x) => x.slug === slug);
+          if (iptal) return;
+          if (p) { setD({ tur: "hazir", p, parca }); return; }
+        }
+        if (!iptal) setD({ tur: "yok" });
       } catch { if (!iptal) setD({ tur: "hata" }); }
     })();
     return () => { iptal = true; };
-  }, [slug, deneme]);
+  }, [slug, deneme, kurumlar]);
 
   useEffect(() => {
     if (d.tur === "hazir") document.title = `${dalAdi(d.p.alan)} – ${kurumKisa(d.p.kurum)} – Uzmanlık Yolu`;
@@ -82,14 +82,12 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
     <div className="my-10">
       <h1 className="text-2xl font-extrabold text-petrol">Program bulunamadı</h1>
       <p className="mt-2">Bu adres güncel kontenjan tablosundaki bir programa karşılık gelmiyor. Program kaldırılmış ya da bilgileri değişmiş olabilir.</p>
-      <Link href="/" className="dg-ana mt-4">Program ara</Link>
+      <Link prefetch={false} href="/" className="dg-ana mt-4">Program ara</Link>
     </div>
   );
 
-  const { p, parca, dal } = d;
+  const { p, parca } = d;
   const t = sonTaban(p);
-  const dalPuanlari = dal.map((x) => x.taban).filter((x): x is number => x !== null);
-  const sira = t === null ? null : dalPuanlari.filter((x) => x > t).length + 1;
   const kurumda = parca.programlar.filter((x) => x.slug !== p.slug);
   const dalSlug = slugla(p.alan), kurumSlug = slugla(kurumKisa(p.kurum));
   const birlikte = p.gecmis.some((g) => g.eslesti && g.birlikte);
@@ -99,11 +97,11 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
   return (
     <article>
       <nav aria-label="Konum" className="text-sm text-soluk">
-        <Link href="/" className="underline underline-offset-4">Ana sayfa</Link>
+        <Link prefetch={false} href="/" className="underline underline-offset-4">Ana sayfa</Link>
         <span aria-hidden="true"> › </span>
-        <Link href={`/dal/${dalSlug}/`} className="underline underline-offset-4">{dalAdi(p.alan)}</Link>
+        <Link prefetch={false} href={`/dal/${dalSlug}/`} className="underline underline-offset-4">{dalAdi(p.alan)}</Link>
         <span aria-hidden="true"> › </span>
-        <Link href={`/kurum/${kurumSlug}/`} className="underline underline-offset-4">{kurumKisa(p.kurum)}</Link>
+        <Link prefetch={false} href={`/kurum/${kurumSlug}/`} className="underline underline-offset-4">{kurumKisa(p.kurum)}</Link>
       </nav>
       <p className="mt-4 font-mono text-xs font-semibold tracking-[0.06em] text-mercan uppercase">{dalAdi(p.alan)} · {ilAdi(p.il)}</p>
       <h1 className="mt-1 text-2xl leading-tight font-extrabold text-petrol md:text-4xl">{p.kurum}</h1>
@@ -124,7 +122,7 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
           <dt className="etiket">Sınıf</dt>
           <dd>{p.sinif}{kisaltmalar.sinif[p.sinif] && <span className="text-soluk"> · {kisaltmalar.sinif[p.sinif]}</span>}</dd>
           <dt className="etiket">İl</dt>
-          <dd><Link href={`/il/${slugla(p.il)}/`} className="text-petrol underline underline-offset-4">{ilAdi(p.il)}</Link></dd>
+          <dd><Link prefetch={false} href={`/il/${slugla(p.il)}/`} className="text-petrol underline underline-offset-4">{ilAdi(p.il)}</Link></dd>
           {p.protokolUniversite && (<>
             <dt className="etiket">Birlikte kullanım</dt>
             <dd>{p.protokolUniversite}{p.protokolFakulte && ` – ${p.protokolFakulte}`}</dd>
@@ -134,7 +132,7 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
         </dl>
         <div className="flex flex-wrap items-center gap-2 md:flex-col md:items-stretch">
           <ListeDugmesi slug={p.slug} ad={ad} />
-          <Link href="/tercihlerim/" className="dg-sade">Taslağı aç</Link>
+          <Link prefetch={false} href="/tercihlerim/" className="dg-sade">Taslağı aç</Link>
         </div>
       </div>
 
@@ -146,8 +144,10 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
             <caption className="sr-only">Dönemlere göre kontenjan, yerleşen, boş kalan ve puanlar</caption>
             <thead><tr><th scope="col">Dönem</th><th scope="col" className="sayi">Kontenjan</th><th scope="col" className="sayi">Yerleşen</th><th scope="col" className="sayi">Boş</th><th scope="col" className="sayi">En küçük</th><th scope="col" className="sayi">En büyük</th></tr></thead>
             <tbody>
-              {p.gecmis.map((g) => (
-                <tr key={g.donem}>
+              {p.gecmis.map((g) => {
+                const e = p.ek.find((x) => x.donem === `${g.donem} ek`);
+                return (<Fragment key={g.donem}>
+                <tr>
                   <th scope="row">{donemAdi(g.donem)}</th>
                   {g.eslesti ? (<>
                     <td data-etiket="Kontenjan:" className="sayi">{sayi(g.kontenjan)}</td>
@@ -159,23 +159,35 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
                     <td colSpan={5} className="bas text-soluk">{g.neden === "belirsiz" ? "Aynı adla birden çok program olduğundan önceki dönemle eşleştirilemedi." : "Önceki dönemle eşleştirilemedi (bu dönemde yoktu ya da bilgileri değişti)."}</td>
                   )}
                 </tr>
-              ))}
+                {e && (
+                  <tr className="ek">
+                    <th scope="row"><b>Ek yerleştirme</b>{donemAdi(g.donem)} ek yerleştirmesi</th>
+                    <td data-etiket="Ek kontenjan:" className="sayi">{sayi(e.kontenjan)}</td>
+                    <td data-etiket="Ekte yerleşen:" className="sayi">{sayi(e.yerlesen)}</td>
+                    <td data-etiket="Ekte boş:" className="sayi">{sayi(e.bos)}</td>
+                    <td data-etiket="Ek en küçük:" className="sayi">{puan(e.enKucuk)}</td>
+                    <td data-etiket="Ek en büyük:" className="sayi">{puan(e.enBuyuk)}</td>
+                  </tr>
+                )}
+                </Fragment>);
+              })}
             </tbody>
           </table>
         </div>
+        {p.ek.length > 0 && <p className="mt-2 text-sm"><strong>Ek yerleştirme satırları ana taban değildir.</strong> Ek yerleştirmeye yalnızca o dönemde hiçbir programa yerleşmemiş, puanı 45 ve üzerinde olan adaylar katılır ve ana yerleştirmeden sonra boş kalan kontenjanlar sunulur. Bunlar, yerleşip kayıt yaptırmayan ya da ataması yapılamayan adayların kontenjanlarını da içerdiğinden ek kontenjan, yukarıdaki “Boş” sayısından fazla olabilir (başvuru kılavuzu böl. 7). Bu puanlar ayrı bir yerleştirmenin sonucudur; ana dönem en küçük puanıyla karşılaştırılmamalıdır. <Link prefetch={false} href="/rehber/tus-ek-yerlestirme/" className="text-petrol underline underline-offset-4">Ek yerleştirme nasıl işler?</Link></p>}
         <p className="mt-2 text-xs text-soluk">“—”: belgede değer yok (bu programa yerleşen olmadı). Puanlar ilgili dönemindir; sonraki dönemde kontenjan ve aday sayısı değişir, kesin tahmin yerine geçmez.</p>
         {birlikte && <p className="mt-1 text-xs text-soluk">* {dipnot ?? "Puanı ve tercih sırası aynı adaylar birlikte yerleştirildi."}</p>}
-        <p className="mt-1 text-xs text-soluk">Belgedeki yeri: kontenjan tablosu s. {p.sayfa}{g0.eslesti && `, 2026/2 puan tablosu s. ${g0.sayfa}`}.</p>
+        <p className="mt-1 text-xs text-soluk">Belgedeki yeri: kontenjan tablosu s. {p.sayfa}{g0.eslesti && `, 2026/2 puan tablosu s. ${g0.sayfa}`}{p.ek.map((e) => `, ${e.donem} puan tablosu s. ${e.sayfa}`).join("")}.</p>
       </section>
 
-      {sira !== null && (
+      {p.dalda && (
         <section className="mt-8" aria-labelledby="dalda">
           <h2 id="dalda" className="text-xl font-bold">{dalAdi(p.alan)} dalında yeri</h2>
           <p className="mt-2">
-            2026-TUS 2. Dönem&apos;de bu dalda {p.puanTuru} puanıyla, {p.ybu ? "yabancı uyruklu" : "genel"} kontenjanla yerleştirme yapan ve puanı oluşan {sayi(dalPuanlari.length)} programın en küçük puanları arasında bu program <strong>{sayi(sira)}.</strong> sırada.
-            Bu programların en küçük puanlarının ortancası <span className="font-mono">{puan(ortanca(dalPuanlari))}</span>.
+            2026-TUS 2. Dönem&apos;de bu dalda {p.puanTuru} puanıyla, {p.ybu ? "yabancı uyruklu" : "genel"} kontenjanla yerleştirme yapan ve puanı oluşan {sayi(p.dalda.toplam)} programın en küçük puanları arasında bu program <strong>{sayi(p.dalda.sira)}.</strong> sırada.
+            Bu programların en küçük puanlarının ortancası <span className="font-mono">{puan(p.dalda.ortanca)}</span>.
           </p>
-          <Link href={`/dal/${dalSlug}/`} className="dg-sade mt-3">{dalAdi(p.alan)}: tüm programlar</Link>
+          <Link prefetch={false} href={`/dal/${dalSlug}/`} className="dg-sade mt-3">{dalAdi(p.alan)}: tüm programlar</Link>
         </section>
       )}
 
@@ -198,10 +210,10 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
           <h2 id="kurumda" className="text-xl font-bold">Bu kurumdaki diğer programlar</h2>
           <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
             {kurumda.slice(0, 12).map((x) => (
-              <li key={x.slug}><Link href={programYolu(x.slug)} className="inline-flex min-h-11 items-center text-petrol underline decoration-cizgi-koyu underline-offset-4">{dalAdi(x.alan)}{x.ybu ? " (YBU)" : ""}{x.tur === "KKTC" ? " (KKTC)" : ""}</Link></li>
+              <li key={x.slug}><Link prefetch={false} href={programYolu(x.slug)} className="inline-flex min-h-11 items-center text-petrol underline decoration-cizgi-koyu underline-offset-4">{dalAdi(x.alan)}{x.ybu ? " (YBU)" : ""}{x.tur === "KKTC" ? " (KKTC)" : ""}</Link></li>
             ))}
           </ul>
-          {kurumda.length > 12 && <Link href={`/kurum/${kurumSlug}/`} className="dg-sade mt-2">Kurumun {sayi(kurumda.length + 1)} programı</Link>}
+          {kurumda.length > 12 && <Link prefetch={false} href={`/kurum/${kurumSlug}/`} className="dg-sade mt-2">Kurumun {sayi(kurumda.length + 1)} programı</Link>}
         </section>
       )}
     </article>

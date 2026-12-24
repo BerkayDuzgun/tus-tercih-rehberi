@@ -2,14 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
-import { DonemOzetTablosu } from "@/components/DonemOzetTablosu";
+import { DonemOzetTablosu, UcTablosu } from "@/components/DonemOzetTablosu";
 import { JsonLd } from "@/components/JsonLd";
 import { Kaynaklar } from "@/components/Kaynaklar";
 import { ProgramTablosu } from "@/components/ProgramTablosu";
 import { TabloNotu } from "@/components/TabloNotu";
 import { dalAdi, sayi } from "@/lib/bicim";
 import { baslik, kirinti, kirp, pageMeta } from "@/lib/site";
-import { dalOzetleri, dallar, tabanaGore } from "@/lib/veri";
+import { dalOzetleri, dalUclari, dallar, tabanaGore } from "@/lib/veri";
 
 type Params = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -35,7 +35,7 @@ export default async function Sayfa(p: Params) {
   return (
     <article className="mx-auto max-w-5xl px-4 py-6 md:py-10">
       <JsonLd veri={kirinti([["Ana sayfa", "/"], ["Uzmanlık dalları", "/dal/"], [dalAdi(d.ad), `/dal/${d.slug}/`]])} />
-      <nav aria-label="Konum" className="text-sm text-soluk"><Link href="/" className="underline underline-offset-4">Ana sayfa</Link><span aria-hidden="true"> › </span><Link href="/dal/" className="underline underline-offset-4">Uzmanlık dalları</Link></nav>
+      <nav aria-label="Konum" className="text-sm text-soluk"><Link prefetch={false} href="/" className="underline underline-offset-4">Ana sayfa</Link><span aria-hidden="true"> › </span><Link prefetch={false} href="/dal/" className="underline underline-offset-4">Uzmanlık dalları</Link></nav>
       <p className="mt-4 font-mono text-xs font-semibold tracking-[0.06em] text-mercan uppercase">Uzmanlık dalı · {turler.join(", ")} puanı</p>
       <h1 className="mt-1 text-3xl leading-tight font-extrabold text-petrol md:text-4xl">{dalAdi(d.ad)} TUS taban puanları ve kontenjanları</h1>
       <p className="mt-3 max-w-3xl">
@@ -45,8 +45,11 @@ export default async function Sayfa(p: Params) {
       </p>
 
       <h2 className="mt-8 text-xl font-bold">Dönemlere göre (genel ve yabancı uyruklu birlikte)</h2>
-      <p className="mt-1 mb-3 text-sm text-soluk">Genel ve yabancı uyruklu kontenjanlar birlikte; “taban” programın en küçük puanıdır, puanı oluşmayan programlar ortancaya katılmaz.</p>
+      <p className="mt-1 mb-3 text-sm text-soluk">Her dönem kendi yerleştirme tablosundan. “Taban” programın en küçük puanıdır; taban aralığı ve ortanca yalnızca puanı oluşan programlardan hesaplanır. Boş oranı: boş kalan kontenjanın kontenjana oranı.</p>
       <DonemOzetTablosu ozetler={dalOzetleri(d.ad)} aciklama={`${dalAdi(d.ad)} dalının dönem toplamları`} />
+      <h3 className="mt-6 font-bold">En yüksek ve en düşük tabanlı programlar (genel kontenjan)</h3>
+      <p className="mt-1 mb-3 text-sm text-soluk">Her dönemin kendi tablosundaki program adlarıyla; kodlar dönemden döneme değiştiğinden aynı adın aynı program olduğu varsayılmaz.</p>
+      <UcTablosu uclar={dalUclari(d.ad)} aciklama={`${dalAdi(d.ad)} dalında dönemlere göre en yüksek ve en düşük tabanlı programlar`} />
 
       <h2 className="mt-8 text-xl font-bold">Programlar (genel kontenjan)</h2>
       <p className="mt-1 mb-3 text-sm text-soluk">2026/2 en küçük puana göre yüksekten düşüğe. Programa tıklayarak geçmiş puanları ve özel koşulları görebilirsiniz.</p>

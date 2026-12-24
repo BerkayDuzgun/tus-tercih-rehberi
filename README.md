@@ -12,8 +12,11 @@ TUS adayları için bağımsız tercih hazırlık rehberi: ÖSYM TUS tercih kıl
 | 1 | Veri: `data/raw/` altındaki resmî ÖSYM belgelerinden ayrıştırma, doğrulama, bağımsız ikinci okuma, `DATA_SOURCES.md` | tamam (24.12.2026; iki okuyucu arasında 0 fark) |
 | 2 | Arayüz: arama/süzgeç, ayrıntı, puan hesabı, tercih listesi ve paylaşım, SEO sayfaları, rehber yazıları | tamam (24.12.2026): arama, puanla karşılaştırma, program ayrıntısı, dal/il/kurum sayfaları, taslak, karşılaştırma, 3 rehber yazısı |
 | 3 | Kalite: Lighthouse, axe, CLS, taşma, JSON-LD, hidrasyon, kullanıcı akışı denetimi, çevrimdışı kullanım, Play görselleri | tamam (24.12.2026) |
+| Y18 | Ek yerleştirme (2026/1 ve 2026/2 ek sonuçları, program sayfasında ayrı satır), taslak uyarıları (`src/lib/uyarilar.ts`), dal sayfasında 4 dönem özeti, 3 yeni rehber yazısı, 5 kaynaklı SSS, performans | tamam (25.12.2026) |
 
 Sayfalar dizine açıktır ve sitemap doludur (`src/lib/site.ts` → `SITE.dizinde: true`). Program şablonu (`/program/`), tercih taslağı, karşılaştırma ve çevrimdışı sayfası kişisel ya da şablon olduğundan `noindex` kalır ve sitemap'e girmez. Derlemede `NEXT_PUBLIC_SITE_URL=https://uzmanlikyolu.com` verilmezse canonical adresler localhost olur.
+
+Performans: ana sayfa ilk ekranı statik HTML'dir (süzgeç seçenekleri dahil); arama indeksi (`/veri/indeks.json`, 336 KB) yalnızca forma dokununca, "Tüm programları listele" ile ya da adreste süzgeç veya kayıtlı puan varsa indirilir. Program ayrıntısı indeksi hiç indirmez: kurum parçası program adresinin önekinden bulunur, daldaki sıra derlemede hesaplanır. Taslak ve karşılaştırma indeksi yalnızca içlerinde program varsa indirir. Büyük tablolar ve kurum listesi tek HTML dizgisidir (hidrasyon yükü yok) ve `content-visibility: auto` ile ekran dışındayken çizilmez. İçerik bağlantılarında önden yükleme kapalıdır.
 
 Çevrimdışı: `src/pwa/sw.js` (derlemede `src/app/sw.js/route.ts` sürüm damgalayıp `/sw.js` yazar) ana sayfayı, taslağı, karşılaştırmayı, program şablonunu ve `/veri/indeks.json`'ı kurulumda önbelleğe alır; açılan kurum parçaları ve sayfalar da saklanır. Önbellekte olmayan sayfa için `/cevrimdisi/` gösterilir.
 
@@ -31,7 +34,7 @@ npm install
 npm run dev          # geliştirme
 npm run build        # out/ üretir (postbuild: önden yükleme düzeltmesi, ads.txt, assetlinks.json)
 npm run typecheck
-npm test             # model ve arama birim sınamaları
+npm test             # model, arama ve taslak uyarısı birim sınamaları
 npm run parse-data   # data/raw → data/json (PyMuPDF)
 npm run validate-data
 npm run verify-second-reader   # bağımsız ikinci okumayla hücre hücre karşılaştırma

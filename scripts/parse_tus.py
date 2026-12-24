@@ -25,14 +25,25 @@ CIKTI = KOK / "data" / "json"
 
 KOD = re.compile(r"\d{9}")
 
-KONTENJAN = {"2026-1": "tus2026_1_kontenjan.pdf", "2026-2": "tus2026_2_kontenjan.pdf"}
+KONTENJAN = {
+    "2026-1": "tus2026_1_kontenjan.pdf",
+    "2026-2": "tus2026_2_kontenjan.pdf",
+    # Ek yerleştirme (2026/2 ek kontenjan tablosu ÖSYM'de yayımlanmadı; yalnız sonuç tablosu var)
+    "2026-1-ek": "tus2026_1_ek_kontenjan.pdf",
+}
 SONUC = {
     "2025-1": "tus2025_1_en_kucuk_buyuk.pdf",
     "2025-2": "tus2025_2_en_kucuk_buyuk.pdf",
     "2026-1": "tus2026_1_en_kucuk_buyuk.pdf",
     "2026-2": "tus2026_2_en_kucuk_buyuk.pdf",
+    "2026-1-ek": "tus2026_1_ek_en_kucuk_buyuk.pdf",
+    "2026-2-ek": "tus2026_2_ek_en_kucuk_buyuk.pdf",
 }
-TERCIH = {"2026-1": "tus2026_1_tercih_kilavuzu.pdf", "2026-2": "tus2026_2_tercih_kilavuzu.pdf"}
+TERCIH = {
+    "2026-1": "tus2026_1_tercih_kilavuzu.pdf",
+    "2026-2": "tus2026_2_tercih_kilavuzu.pdf",
+    "2026-1-ek": "tus2026_1_ek_tercih_kilavuzu.pdf",
+}
 
 
 def kaynaklar() -> dict[str, str]:
@@ -51,6 +62,12 @@ def kaynak(dosya: str) -> dict:
         "url": kaynaklar().get(dosya),
         "sha256": hashlib.sha256(yol.read_bytes()).hexdigest(),
     }
+
+
+def donem_adi(d: str) -> str:
+    """"2026-1" → "2026/1", "2026-1-ek" → "2026/1 ek" """
+    y, n, *ek = d.split("-")
+    return f"{y}/{n}" + (" ek" if ek else "")
 
 
 def temiz(h: str | None) -> str:
@@ -138,7 +155,7 @@ def kontenjan(donem: str) -> dict:
                 "sayfa": sayfa,
             }
         )
-    return {"donem": donem.replace("-", "/"), "kaynak": kaynak(dosya), "programlar": programlar}
+    return {"donem": donem_adi(donem), "kaynak": kaynak(dosya), "programlar": programlar}
 
 
 def sonuc(donem: str) -> dict:
@@ -171,7 +188,7 @@ def sonuc(donem: str) -> dict:
     if m:
         dipnot = m.group(1)
     return {
-        "donem": donem.replace("-", "/"),
+        "donem": donem_adi(donem),
         "kaynak": kaynak(dosya),
         "dipnot": dipnot,
         "programlar": programlar,
@@ -219,7 +236,7 @@ def ozel_kosullar(donem: str) -> dict:
     sonuc = {}
     for i in range(1, len(parcalar), 2):
         sonuc[parcalar[i]] = temiz(parcalar[i + 1])
-    return {"donem": donem.replace("-", "/"), "kaynak": kaynak(dosya), "kosullar": sonuc}
+    return {"donem": donem_adi(donem), "kaynak": kaynak(dosya), "kosullar": sonuc}
 
 
 def yaz(ad: str, veri: dict) -> None:

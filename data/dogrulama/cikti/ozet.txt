@@ -73,3 +73,10 @@ Boşluklar PDF'teki gerçek boşluk karakterlerinden; aralık tabanlı boşluk e
 - Çapraz doğrulama: sonuc_2026_1/2 ile kontenjan_2026_1/2 aynı kod kümesi ve aynı sıra; her satırda sonuç kontenjanı = (Genel ise genel, Yabancı Uyruklu ise ybu) — 0 uyuşmazlık; program adı = kurum [+ ' (İL)'] + '/' + alan — 0 uyuşmazlık. genel+ybu toplamı sonuç kontenjan toplamına eşit (10155 ve 8637).
 - Kontenjan 'Tür' sütununda 10 satırda kısaltma yerine tam metin 'İçişleri Bakanlığı' basılı; 'İl' sütununda Afyonkarahisar 'Afyon' olarak basılı (diğer iller büyük harf). Olduğu gibi bırakıldı.
 - Okunamayan/şüpheli satır yok; tüm bantlar ya başlık ya tek kodlu veri satırı.
+
+== Ek yerleştirme tabloları (25.12.2026, Yenileme 18)
+  Aynı ikinci okuyucu kodu değiştirilmeden çalıştırıldı (kontenjan.py, sonuc.py); ozet.py bu dosyaları listelemez, sayılar aşağıda.
+  kontenjan_2026_1_ek.csv (tus2026_1_ek_kontenjan.pdf): 901 satır, genel 2.264, YBU 186 (toplam 2.450); son sayfa "TANIM ve KISALTMALAR" lejantı, veri değil.
+  sonuc_2026_1_ek.csv (tus2026_1_ek_en_kucuk_buyuk.pdf): 901 satır; kontenjan 2.450, yerleşen 603, boş 1.847.
+  sonuc_2026_2_ek.csv (tus2026_2_ek_en_kucuk_buyuk.pdf): 774 satır; kontenjan 1.416, yerleşen 467, boş 949.
+  scripts/karsilastir_ikinci.py: üç tabloda 0 fark (9 tablo, 196.016 hücre).

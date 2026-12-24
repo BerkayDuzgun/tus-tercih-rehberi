@@ -35,9 +35,16 @@ const KOD: UrlKodlayici<D> = {
 const ADIM = 30;
 function SIRADAN(n: number) { return n.toLocaleString("tr-TR"); }
 
-export function Arama() {
+/**
+ * Ana sayfa araması. İlk ekran sunucuda çizilir (dal ve il seçenekleri dahil); 336 KB'lık arama indeksi
+ * ancak kullanıcı forma dokununca, "Tüm programları listele" deyince ya da adreste süzgeç veya kayıtlı puan
+ * varsa indirilir. Böylece ilk yükte yalnızca bu bileşenin kodu çalışır (Yenileme 18, performans).
+ */
+export function Arama({ dallar, iller }: { dallar: string[]; iller: string[] }) {
   const [d, setD, hazir] = useUrlDurum(VARSAYILAN, KOD);
   const puanlar = usePuanlar();
+  const puanVar = puanlar.k !== null || puanlar.t !== null;
+  const [istek, setIstek] = useState(false);
   const [satirlar, setSatirlar] = useState<Satir[] | null>(null);
   const [hata, setHata] = useState(false);
   const [kac, setKac] = useState(ADIM);
@@ -45,14 +52,12 @@ export function Arama() {
   useAramaKisayolu(kutu);
 
   const yukle = () => { setHata(false); indeksiAl().then(setSatirlar, () => setHata(true)); };
-  useEffect(yukle, []);
+  useEffect(() => { if (puanVar || location.search.length > 1) setIstek(true); }, [puanVar]);
+  useEffect(() => { if (istek) yukle(); }, [istek]);
+  const baslat = () => { if (!istek) setIstek(true); };
   useEffect(() => setKac(ADIM), [d]);
 
-  const secenek = useMemo(() => {
-    if (!satirlar) return { dal: [], il: [] };
-    const tek = (f: (s: Satir) => string) => [...new Set(satirlar.map(f))].sort((a, b) => a.localeCompare(b, "tr"));
-    return { dal: tek((s) => s.dal), il: tek((s) => s.il) };
-  }, [satirlar]);
+  const secenek = { dal: dallar, il: iller };
 
   const sonuc = useMemo(() => {
     if (!satirlar) return [];
@@ -82,11 +87,10 @@ export function Arama() {
   const puanAlani = (ad: "k" | "t", etiket: string) => (
     <PuanAlani etiket={etiket} deger={puanlar[ad]} degistir={(n) => puanlariYaz({ ...puanlar, [ad]: n })} />
   );
-  const puanVar = puanlar.k !== null || puanlar.t !== null;
   const suzgecSayisi = d.dal.length + d.il.length + (d.tur ? 1 : 0) + (d.kont === "ybu" ? 1 : 0);
 
   return (
-    <div>
+    <div onFocusCapture={baslat} onPointerDownCapture={baslat}>
       <form role="search" aria-label="Program arama" className="yuzey grid gap-4 p-4 md:p-5" onSubmit={(e) => e.preventDefault()}>
         <label className="grid gap-1">
           <span className="etiket">Kurum, il ya da uzmanlık dalı</span>
@@ -152,13 +156,18 @@ export function Arama() {
       <div className="mt-5 min-h-[60vh]" aria-busy={!satirlar}>
         {hata ? (
           <div className="not" role="alert">Program listesi yüklenemedi. <button type="button" className="dg-sade ml-2" onClick={yukle}>Yeniden dene</button></div>
+        ) : !istek ? (
+          <div className="yuzey p-5">
+            <p>Kurum, il ya da uzmanlık dalı yazarak veya süzgeç seçerek aramaya başlayın. Sonuçlar 2026/2 en küçük puana göre sıralanır.</p>
+            <button type="button" className="dg-ana mt-3" onClick={baslat}>Tüm programları listele</button>
+          </div>
         ) : !satirlar || !hazir ? (
           <p className="text-soluk" role="status">Programlar yükleniyor…</p>
         ) : (
           <>
             <p role="status" className="mb-3 text-sm"><strong className="font-mono">{sayi(sonuc.length)}</strong> {d.kont === "ybu" ? "yabancı uyruklu kontenjanlı" : "genel kontenjanlı"} program bulundu{sonuc.length > kac ? `; ilk ${sayi(kac)} gösteriliyor` : ""}.{d.kont === "genel" && <span className="text-soluk"> Yabancı uyruklu kontenjanlar için “Kontenjan türü” süzgecini değiştirin.</span>}</p>
             <ol className="grid gap-2">
-              {sonuc.slice(0, kac).map((s, i) => <SonucSatiri key={s.slug} s={s} durum={durum(s, puanlar.k, puanlar.t)} sira={i} />)}
+              {sonuc.slice(0, kac).map((s, i) => <SonucSatiri key={s.slug} s={s} durum={durum(s, puanlar.k, puanlar.t)} sira={i} eksikPuan={puanVar && (s.puanTuru === "K" ? puanlar.k : puanlar.t) === null} />)}
             </ol>
             {sonuc.length > kac && (
               <button type="button" className="dg-sade mt-4 w-full" onClick={() => setKac((k) => k + ADIM)}>
@@ -177,19 +186,21 @@ export function Arama() {
 /** Herkesin tercih edemeyeceği kontenjan türleri; metinler kontenjan tablosunun kısaltmalar sayfasından (2026/2 s. 103) */
 const KISITLI: Record<string, string> = {
   KKTC: "Yalnızca KKTC uyruklu doktorlar tercih edebilir.",
-  BNDH: "KKTC uyruklu doktorlar için ayrılmış kontenjan.",
+  BNDH: "BNDH: KKTC uyruklu doktorlar için ayrılmış kontenjan (Dr. Burhan Nalbantoğlu Devlet Hastanesi).",
+  YBU: "Yalnızca yabancı uyruklu adaylar tercih edebilir; uyruğundan biri T.C. olanlar tercih edemez.",
   MAP: "Misafir askerî personel için ayrılmış kontenjan.",
 };
 
-function SonucSatiri({ s, durum: dr, sira }: { s: Satir; durum: Durum; sira: number }) {
+function SonucSatiri({ s, durum: dr, sira, eksikPuan }: { s: Satir; durum: Durum; sira: number; eksikPuan: boolean }) {
   const ad = `${s.kurum} ${dalAdi(s.dal)}`;
   return (
     <li className="yuzey grid gap-3 p-3 md:grid-cols-[1fr_auto] md:items-center md:p-4" data-sira={sira}>
       <div className="min-w-0">
-        <Link href={programYolu(s.slug)} className="inline-flex min-h-11 items-center font-bold text-petrol underline decoration-cizgi-koyu underline-offset-4 hover:decoration-mercan">{dalAdi(s.dal)}</Link>
+        <Link prefetch={false} href={programYolu(s.slug)} className="inline-flex min-h-11 items-center font-bold text-petrol underline decoration-cizgi-koyu underline-offset-4 hover:decoration-mercan">{dalAdi(s.dal)}</Link>
         <p className="mt-0.5 text-sm">{s.kurum}</p>
         <p className="mt-1 text-xs text-soluk">{ilAdi(s.il)} · {s.tur} · {s.puanTuru} puanı · <span className="font-mono">{sayi(s.kontenjan)}</span> kontenjan</p>
-        {KISITLI[s.tur] && <p className="mt-1 text-xs font-semibold text-mercan">{KISITLI[s.tur]}</p>}
+        {(KISITLI[s.tur] ?? (s.ybu ? KISITLI.YBU : undefined)) && <p className="mt-1 text-xs font-semibold text-mercan">{KISITLI[s.tur] ?? KISITLI.YBU}</p>}
+        {eksikPuan && <p className="mt-1 text-xs text-soluk">Bu program {s.puanTuru} puanıyla öğrenci alır; karşılaştırma için {s.puanTuru} puanınızı girin.</p>}
         <DurumRozeti durum={dr} className="mt-2" />
       </div>
       <div className="flex items-center justify-between gap-3 md:flex-col md:items-end">

@@ -1,3 +1,4 @@
+import type React from "react";
 import { kurumKisa, type Program } from "@/lib/model";
 import { programYolu } from "@/lib/indeks";
 import { dalAdi, ilAdi, puan, sayi } from "@/lib/bicim";
@@ -10,6 +11,8 @@ const kac = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
  *
  * Gövde tek bir HTML dizgisi olarak basılır: büyük dallarda (150'yi aşkın satır) her satır hem HTML'de hem
  * React yükünde yer aldığından, sınıfsız yalın satırlar sayfayı 150 KB sınırının altında tutar.
+ * HTML'de isteğe bağlı olan </td> ve </tr> kapanışları yazılmaz (tarayıcı ayrıştırıcısı kapatır); React yükünde her
+ * "<" altı bayta kaçışlandığından bu, büyük dallarda ~20 KB kazandırır.
  * Kurum adlarından "T.C. Sağlık Bakanlığı" öneki atılır (tür sütunundaki EAH bunu zaten söyler; tablo notu açıklar).
  * Biçim ve dar ekrandaki hücre etiketleri globals.css içindeki .pt kurallarından gelir (sütun sırasına bağlı).
  */
@@ -19,12 +22,14 @@ export function ProgramTablosu({ programlar, baslik, ilGoster = true, aciklama }
   const govde = programlar.map((p) => {
     const g = p.gecmis[0]!, o = p.gecmis[1]!;
     const not = [p.ybu && "Yabancı uyruklu", p.puanTuru === "T" && "T puanı"].filter(Boolean).join(" · ");
-    return `<tr><td><a href="${kac(programYolu(p.slug))}">${kac(baslik === "dal" ? dalAdi(p.alan) : kurumKisa(p.kurum))}</a>${not ? `<small>${not}</small>` : ""}</td>`
-      + (ilGoster ? `<td>${kac(ilAdi(p.il))}</td>` : "")
-      + `<td>${kac(p.tur)}</td><td>${sayi(p.kontenjan)}</td><td>${g.eslesti ? puan(g.enKucuk) : "—"}</td><td>${g.eslesti ? puan(g.enBuyuk) : "—"}</td>`
-      + `<td>${o.eslesti ? puan(o.enKucuk) : "<small>eşleşmedi</small>"}</td></tr>`;
+    return `<tr><td><a href="${kac(programYolu(p.slug))}">${kac(baslik === "dal" ? dalAdi(p.alan) : kurumKisa(p.kurum))}</a>${not ? `<small>${not}</small>` : ""}`
+      + (ilGoster ? `<td>${kac(ilAdi(p.il))}` : "")
+      + `<td>${kac(p.tur)}<td>${sayi(p.kontenjan)}<td>${g.eslesti ? puan(g.enKucuk) : "—"}<td>${g.eslesti ? puan(g.enBuyuk) : "—"}`
+      + `<td>${o.eslesti ? puan(o.enKucuk) : "<small>eşleşmedi</small>"}`;
   }).join("");
+  // .cv: ekran dışındaki büyük tablonun stil ve yerleşim hesabı kaydırılana dek ertelenir (content-visibility)
   return (
+    <div className="cv" style={{ "--satir": programlar.length } as React.CSSProperties}>
     <table className={`yigin pt ${ilGoster ? "pt-il" : ""}`}>
       <caption className="sr-only">{aciklama}</caption>
       <thead>
@@ -40,5 +45,6 @@ export function ProgramTablosu({ programlar, baslik, ilGoster = true, aciklama }
       </thead>
       <tbody dangerouslySetInnerHTML={{ __html: govde }} />
     </table>
+    </div>
   );
 }

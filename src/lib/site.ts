@@ -19,6 +19,7 @@ export const SITE = {
 
 /** Sitemap'e girecek sabit sayfalar; dal, il ve kurum sayfaları sitemap.ts'de veriden eklenir */
 export const PAGES = ["/", "/dal/", "/il/", "/kurum/", "/rehber/", "/rehber/tus-puani-nasil-hesaplanir/", "/rehber/tus-tercih-kurallari/",
+  "/rehber/tus-ozel-kosullar/", "/rehber/tus-ek-yerlestirme/", "/rehber/tus-bos-kalan-kontenjanlar/",
   "/rehber/tus-2027-takvimi/", "/sss/", "/hakkinda/", "/iletisim/", "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 // Paylaşım görseli: kimlik ortadaki 630x630 karede durur (WhatsApp küçük önizlemesi ortadan kare keser).

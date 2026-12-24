@@ -25,7 +25,7 @@ export default function Sayfa() {
       </ul>
 
       <h2>Baraj ve puan türü</h2>
-      <p>Her dalın hangi puanla (K ya da T) seçtiği kontenjan tablosunda gösterilir; ilgili puanı {puan.baraj} ve üzeri olanlar arasından seçme yapılır (md. 5.5). Ayrıntı: <Link href="/rehber/tus-puani-nasil-hesaplanir/">TUS puanı nasıl hesaplanır?</Link></p>
+      <p>Her dalın hangi puanla (K ya da T) seçtiği kontenjan tablosunda gösterilir; ilgili puanı {puan.baraj} ve üzeri olanlar arasından seçme yapılır (md. 5.5). Ayrıntı: <Link prefetch={false} href="/rehber/tus-puani-nasil-hesaplanir/">TUS puanı nasıl hesaplanır?</Link></p>
 
       <h2>Kontenjan türleri</h2>
       <ul>

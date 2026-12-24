@@ -15,7 +15,7 @@ export default function Sayfa() {
       <ul className="mt-6 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
         {gs.map((g) => (
           <li key={g.slug}>
-            <Link href={`/il/${g.slug}/`} className="yuzey flex min-h-11 items-center justify-between gap-3 px-3 py-2 hover:border-petrol">
+            <Link prefetch={false} href={`/il/${g.slug}/`} className="yuzey flex min-h-11 items-center justify-between gap-3 px-3 py-2 hover:border-petrol">
               <span className="font-semibold text-petrol">{ilAdi(g.ad)}</span>
               <span className="font-mono text-sm text-soluk">{sayi(g.programlar.length)} program · {sayi(g.programlar.reduce((t, p) => t + p.kontenjan, 0))} kontenjan</span>
             </Link>
