@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DurumRozeti, KESIN_DEGIL } from "@/components/DurumRozeti";
 import { ListeDugmesi } from "@/components/ListeDugmesi";
+import { durum as puanDurumu } from "@/lib/arama";
+import { usePuanlar } from "@/lib/store";
 import { dalAdi, donemAdi, ilAdi, puan, sayi } from "@/lib/bicim";
 import { indeksiAl, programYolu, type KurumParcasi, type Satir } from "@/lib/indeks";
 import { kurumKisa, ortanca, slugla, sonTaban, type Program } from "@/lib/model";
@@ -26,6 +29,7 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
   const [d, setD] = useState<Durum>({ tur: "yukleniyor" });
   const [slug, setSlug] = useState<string | null>(null);
   const [deneme, setDeneme] = useState(0);
+  const puanlar = usePuanlar();
 
   useEffect(() => {
     const oku = () => {
@@ -104,6 +108,10 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
       <p className="mt-4 font-mono text-xs font-semibold tracking-[0.06em] text-mercan uppercase">{dalAdi(p.alan)} · {ilAdi(p.il)}</p>
       <h1 className="mt-1 text-2xl leading-tight font-extrabold text-petrol md:text-4xl">{p.kurum}</h1>
       <p className="mt-2 text-lg font-bold">{dalAdi(p.alan)}{p.ybu ? " (yabancı uyruklu kontenjanı)" : ""}</p>
+      {(() => {
+        const dr = puanDurumu({ puanTuru: p.puanTuru, taban: t }, puanlar.k, puanlar.t);
+        return dr && <div className="mt-3"><DurumRozeti durum={dr} /><p className="mt-1 text-xs text-soluk">{KESIN_DEGIL}</p></div>;
+      })()}
 
       <div className="mt-5 grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
         <dl className="yuzey grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-4 text-sm">

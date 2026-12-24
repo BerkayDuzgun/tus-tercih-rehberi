@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { DurumRozeti } from "@/components/DurumRozeti";
 import { ListeDugmesi } from "@/components/ListeDugmesi";
 import { dalAdi, ilAdi, puan as puanYaz, sayi } from "@/lib/bicim";
 import { indeksiAl, programYolu, type Satir } from "@/lib/indeks";
@@ -32,12 +33,6 @@ const KOD: UrlKodlayici<D> = {
 };
 
 const ADIM = 30;
-const ROZET: Record<Exclude<Durum, null>, [string, string]> = {
-  uzerinde: ["Puanınız geçen dönemin en küçük puanının üzerinde", "bg-basari-zemin text-basari"],
-  sinirda: [`Sınırda (±${SIRADAN(SINIR)} puan): kesin değil`, "bg-mercan-zemin text-mercan-koyu"],
-  altinda: ["Puanınız geçen dönemin en küçük puanının altında", "bg-kart-2 text-soluk"],
-  bos: ["Geçen dönem bu programa yerleşen olmadı", "bg-kart-2 text-soluk"],
-};
 function SIRADAN(n: number) { return n.toLocaleString("tr-TR"); }
 
 export function Arama() {
@@ -195,7 +190,7 @@ function SonucSatiri({ s, durum: dr, sira }: { s: Satir; durum: Durum; sira: num
         <p className="mt-0.5 text-sm">{s.kurum}</p>
         <p className="mt-1 text-xs text-soluk">{ilAdi(s.il)} · {s.tur} · {s.puanTuru} puanı · <span className="font-mono">{sayi(s.kontenjan)}</span> kontenjan</p>
         {KISITLI[s.tur] && <p className="mt-1 text-xs font-semibold text-mercan">{KISITLI[s.tur]}</p>}
-        {dr && <p className={`mt-2 inline-block rounded-md px-2 py-1 text-xs font-semibold ${ROZET[dr][1]}`}>{ROZET[dr][0]}</p>}
+        <DurumRozeti durum={dr} className="mt-2" />
       </div>
       <div className="flex items-center justify-between gap-3 md:flex-col md:items-end">
         <p className="text-right">

@@ -7,8 +7,8 @@ import { Kaynaklar } from "@/components/Kaynaklar";
 import { ProgramTablosu } from "@/components/ProgramTablosu";
 import { TabloNotu } from "@/components/TabloNotu";
 import { ilAdi, sayi } from "@/lib/bicim";
-import { kurumKisa, slugla } from "@/lib/model";
-import { baslik, kirinti, kirp, pageMeta } from "@/lib/site";
+import { kurumBasligi, kurumKisa, slugla } from "@/lib/model";
+import { kirinti, kirp, pageMeta } from "@/lib/site";
 import { kurumlar, tabanaGore } from "@/lib/veri";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -19,7 +19,8 @@ const bul = async (p: Params) => { const s = (await p.params).slug; return kurum
 export async function generateMetadata(p: Params): Promise<Metadata> {
   const g = await bul(p);
   if (!g) return {};
-  return pageMeta(baslik(`${kurumKisa(g.ad)} TUS kontenjanları`),
+  // Başlık kısaltması ayırt edici kuyruğu korur (model.test.ts: bütün kurum başlıkları farklı)
+  return pageMeta(`${kurumBasligi(g.ad, 60 - " – Uzmanlık Yolu".length)} – Uzmanlık Yolu`,
     kirp(`${g.ad}: 2026-TUS 2. Dönem'de ${sayi(g.programlar.length)} uzmanlık programı, ${sayi(g.programlar.reduce((t, x) => t + x.kontenjan, 0))} kontenjan. Dallar ve en küçük puanlar.`, 155),
     `/kurum/${g.slug}/`);
 }

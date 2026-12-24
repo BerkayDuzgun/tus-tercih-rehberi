@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { dalAdi, ilAdi, puan, sayi } from "@/lib/bicim";
+import { DurumRozeti, KESIN_DEGIL } from "@/components/DurumRozeti";
+import { durum } from "@/lib/arama";
 import { indeksiAl, programYolu, type Satir } from "@/lib/indeks";
-import { listedenCikar, listeyiYaz, tasi, TERCIH_SINIRI, useListe } from "@/lib/store";
+import { listedenCikar, listeyiYaz, tasi, TERCIH_SINIRI, useListe, usePuanlar } from "@/lib/store";
 
 const PARAM = "l";
 
@@ -13,6 +15,8 @@ const PARAM = "l";
  */
 export function TercihListesi() {
   const liste = useListe();
+  const puanlar = usePuanlar();
+  const puanVar = puanlar.k !== null || puanlar.t !== null;
   const [satirlar, setSatirlar] = useState<Map<string, Satir> | null>(null);
   const [hata, setHata] = useState(false);
   const [paylasilan, setPaylasilan] = useState<string[] | null>(null);
@@ -79,6 +83,10 @@ export function TercihListesi() {
           <Link href="/" className="dg-ana mt-3">Program ara</Link>
         </div>
       ) : (
+        <>
+        {puanVar
+          ? <p className="mt-3 text-xs text-soluk">Durum rozetleri ana sayfada girdiğiniz puana göredir. {KESIN_DEGIL}</p>
+          : <p className="mt-3 text-xs text-soluk yazdirma">K veya T puanınızı <Link href="/" className="underline underline-offset-4">ana sayfada</Link> girerseniz her programın yanında geçen dönemle karşılaştırma görünür.</p>}
         <ol className="mt-4 grid gap-2">
           {gecerli.map((slug, i) => {
             const x = satirlar.get(slug)!;
@@ -90,6 +98,7 @@ export function TercihListesi() {
                   <Link href={programYolu(slug)} className="inline-flex min-h-11 items-center font-bold text-petrol underline decoration-cizgi-koyu underline-offset-4"><span className="sr-only">{i + 1}. tercih: </span>{dalAdi(x.dal)}</Link>
                   <p className="text-sm">{x.kurum}</p>
                   <p className="text-xs text-soluk">{ilAdi(x.il)} · {x.tur} · {x.puanTuru} puanı · {sayi(x.kontenjan)} kontenjan{x.ybu ? " · YBU" : ""} · 2026/2 en küçük <span className="font-mono">{puan(x.taban)}</span></p>
+                  <DurumRozeti durum={durum(x, puanlar.k, puanlar.t)} className="mt-1" />
                 </div>
                 <div className="col-span-2 flex gap-2 md:col-span-1 yazdirma">
                   <button type="button" className="dg-sade" aria-label={`${ad}: yukarı taşı`} disabled={i === 0} onClick={() => { tasi(slug, -1); setMesaj(`${ad}: ${i}. sıraya taşındı.`); }}>↑</button>
@@ -100,6 +109,7 @@ export function TercihListesi() {
             );
           })}
         </ol>
+        </>
       )}
     </div>
   );

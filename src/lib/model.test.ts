@@ -83,3 +83,13 @@ test("dönem özeti belge toplamlarıyla aynı", () => {
   assert.equal(m.ortanca([4, 1, 2, 3]), 2.5);
   assert.equal(m.ortanca([]), null);
 });
+
+test("kurum sayfası başlıkları ≤60 karakter ve birbirinden farklı", () => {
+  const SINIR = 60 - " – Uzmanlık Yolu".length;
+  const adlar = [...new Set(ps.map((p) => m.kurumKisa(p.kurum)))];
+  const basliklar = adlar.map((a) => m.kurumBasligi(a, SINIR));
+  for (const b of basliklar) assert.ok(b.length <= SINIR, b);
+  const yinelenen = basliklar.filter((b, i) => basliklar.indexOf(b) !== i);
+  assert.deepEqual(yinelenen, []);
+  assert.equal(m.kurumBasligi("İstanbul Üniversitesi-Cerrahpaşa Cerrahpaşa Tıp Fakültesi", SINIR), "İÜC Cerrahpaşa Tıp Fakültesi TUS kontenjanları".length <= SINIR ? "İÜC Cerrahpaşa Tıp Fakültesi TUS kontenjanları" : "İÜC Cerrahpaşa Tıp Fakültesi TUS");
+});

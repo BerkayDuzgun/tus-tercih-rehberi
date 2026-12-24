@@ -53,6 +53,41 @@ export function kurumKisa(kurum: string): string {
   return kurum.replace(/^T\.C\. Sağlık Bakanlığı\s+/, "");
 }
 
+/** Başlıkta yer açmak için kısaltmalar. Önce yaygın uzun kurum adları (ayrıntıyı korur), sonra genel sözcükler */
+const ANA_KISALTMA: [RegExp, string][] = [
+  [/Sağlık Bilimleri Üniversitesi/g, "SBÜ"],
+  [/İstanbul Üniversitesi-Cerrahpaşa/g, "İÜC"],
+  [/Eğitim ve Araştırma Hastanesi/g, "EAH"],
+  [/Jandarma Genel Komutanlığı/g, "Jandarma Gn. K."],
+];
+const EK_KISALTMA: [RegExp, string][] = [
+  [/Fizik Tedavi ve Rehabilitasyon/g, "FTR"],
+  [/Kalp ve Damar Cerrahisi/g, "KVC"],
+  [/Göğüs Hastalıkları ve Göğüs Cerrahisi/g, "Göğüs Hst. ve Cerr."],
+  [/Üniversitesi/g, "Üniv."],
+  [/Hastalıkları/g, "Hst."],
+  [/Tıp Fakültesi/g, "Tıp Fak."],
+  [/Enstitüsü/g, "Enst."],
+  [/Hastanesi/g, "Hast."],
+];
+
+/**
+ * Kurum sayfası başlık konusu, en fazla `sinir` karakter (birim testi: hepsi farklı).
+ * Sıra: tam ad + "TUS kontenjanları" → ana kısaltmalarla → "TUS" ile → ek kısaltmalarla →
+ * son çare ortadan kırpma (ilk sözcük ve ayırt edici kuyruk kalır).
+ */
+export function kurumBasligi(kurum: string, sinir: number): string {
+  let ad = kurumKisa(kurum);
+  const uzun = () => `${ad} TUS kontenjanları`, kisa = () => `${ad} TUS`;
+  if (uzun().length <= sinir) return uzun();
+  for (const [d, y] of ANA_KISALTMA) ad = ad.replace(d, y);
+  if (uzun().length <= sinir) return uzun();
+  if (kisa().length <= sinir) return kisa();
+  for (const [d, y] of EK_KISALTMA) { ad = ad.replace(d, y); if (kisa().length <= sinir) return kisa(); }
+  const bas = ad.split(" ")[0]!, yer = sinir - " TUS".length - bas.length - 2;
+  return `${bas} …${ad.slice(ad.length - yer)} TUS`;
+}
+
 /** Dönem içinde tekrarsız, dönemler arasında aynı programı gösteren anahtar */
 export function anahtar(k: KontenjanSatiri): string {
   return JSON.stringify([k.kurum, k.il, k.alan, k.tur, k.sinif, k.puanTuru, k.protokolUniversite, k.protokolFakulte, k.genel === null]);
