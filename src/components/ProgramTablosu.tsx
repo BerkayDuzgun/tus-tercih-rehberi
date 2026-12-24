@@ -1,4 +1,4 @@
-import type { Program } from "@/lib/model";
+import { kurumKisa, type Program } from "@/lib/model";
 import { programYolu } from "@/lib/indeks";
 import { dalAdi, ilAdi, puan, sayi } from "@/lib/bicim";
 
@@ -6,10 +6,11 @@ const kac = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 /**
  * Sunucuda çizilen program tablosu (dal, il, kurum sayfaları). baslik: satırın ana adı dal mı kurum mu.
- * Puanlar: 2026/2 ve 2026/1 yerleştirmelerinin en küçük puanı; "—" belgede değer yok demektir.
+ * Puanlar: 2026/2 yerleştirmesinin en küçük ve en büyük puanı, 2026/1 en küçük puanı; "—" belgede değer yok demektir.
  *
  * Gövde tek bir HTML dizgisi olarak basılır: büyük dallarda (150'yi aşkın satır) her satır hem HTML'de hem
  * React yükünde yer aldığından, sınıfsız yalın satırlar sayfayı 150 KB sınırının altında tutar.
+ * Kurum adlarından "T.C. Sağlık Bakanlığı" öneki atılır (tür sütunundaki EAH bunu zaten söyler; tablo notu açıklar).
  * Biçim ve dar ekrandaki hücre etiketleri globals.css içindeki .pt kurallarından gelir (sütun sırasına bağlı).
  */
 export function ProgramTablosu({ programlar, baslik, ilGoster = true, aciklama }: {
@@ -18,9 +19,9 @@ export function ProgramTablosu({ programlar, baslik, ilGoster = true, aciklama }
   const govde = programlar.map((p) => {
     const g = p.gecmis[0]!, o = p.gecmis[1]!;
     const not = [p.ybu && "Yabancı uyruklu", p.puanTuru === "T" && "T puanı"].filter(Boolean).join(" · ");
-    return `<tr><td><a href="${kac(programYolu(p.slug))}">${kac(baslik === "dal" ? dalAdi(p.alan) : p.kurum)}</a>${not ? `<small>${not}</small>` : ""}</td>`
+    return `<tr><td><a href="${kac(programYolu(p.slug))}">${kac(baslik === "dal" ? dalAdi(p.alan) : kurumKisa(p.kurum))}</a>${not ? `<small>${not}</small>` : ""}</td>`
       + (ilGoster ? `<td>${kac(ilAdi(p.il))}</td>` : "")
-      + `<td>${kac(p.tur)}</td><td>${sayi(p.kontenjan)}</td><td>${g.eslesti ? puan(g.enKucuk) : "—"}</td>`
+      + `<td>${kac(p.tur)}</td><td>${sayi(p.kontenjan)}</td><td>${g.eslesti ? puan(g.enKucuk) : "—"}</td><td>${g.eslesti ? puan(g.enBuyuk) : "—"}</td>`
       + `<td>${o.eslesti ? puan(o.enKucuk) : "<small>eşleşmedi</small>"}</td></tr>`;
   }).join("");
   return (
@@ -33,6 +34,7 @@ export function ProgramTablosu({ programlar, baslik, ilGoster = true, aciklama }
           <th scope="col">Tür</th>
           <th scope="col" className="sayi">Kontenjan</th>
           <th scope="col" className="sayi">2026/2 en küçük</th>
+          <th scope="col" className="sayi">2026/2 en büyük</th>
           <th scope="col" className="sayi">2026/1 en küçük</th>
         </tr>
       </thead>

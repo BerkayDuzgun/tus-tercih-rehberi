@@ -17,9 +17,10 @@ export default function Sayfa() {
           <tr><td>Girdiğiniz K ve T puanı</td><td>Karşılaştırmayı bir sonraki ziyarette hatırlamak</td></tr>
           <tr><td>Tercih taslağınız (programların adresleri)</td><td>Listeyi sayfalar arasında korumak</td></tr>
           <tr><td>Çerez bildirimine verdiğiniz yanıt</td><td>Bildirimi tekrar göstermemek</td></tr>
+          <tr><td>Sitenin sayfaları ve veri dosyalarının bir kopyası (tarayıcı önbelleği; kişisel bilgi içermez)</td><td>Siteyi internet bağlantısı olmadan da açabilmek</td></tr>
         </tbody>
       </table>
-      <p>Bu bilgiler tarayıcınızın yerel depolamasında “tus:” önekiyle kalır ve sunucuya gönderilmez. Tarayıcı verilerini sildiğinizde kaybolur. Arama süzgeçleriniz (dal, il, kurum türü, sıralama) bağlantıyı paylaşabilmeniz için sayfa adresine yazılır; puanınız adrese yazılmaz. Tercih taslağını “Bağlantıyla paylaş” ile paylaşırsanız bağlantı, taslaktaki programların adreslerini içerir.</p>
+      <p>İlk üçü tarayıcınızın yerel depolamasında “tus:” önekiyle, sayfa kopyaları “tus-” adlı tarayıcı önbelleğinde kalır; hiçbiri sunucuya gönderilmez. Tarayıcı verilerini sildiğinizde kaybolur. Arama süzgeçleriniz (dal, il, kurum türü, sıralama) bağlantıyı paylaşabilmeniz için sayfa adresine yazılır; puanınız adrese yazılmaz. Tercih taslağını “Bağlantıyla paylaş” ile paylaşırsanız bağlantı, taslaktaki programların adreslerini içerir.</p>
 
       <h2>Sunucu kayıtları</h2>
       <p>Barındırma sağlayıcısı, hizmetin güvenliği için IP adresi, tarih ve tarayıcı bilgisini içeren standart erişim kayıtları tutabilir. Bu kayıtlar puanınızı veya listenizi içermez.</p>

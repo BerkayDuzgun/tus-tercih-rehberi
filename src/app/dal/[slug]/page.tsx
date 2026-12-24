@@ -6,6 +6,7 @@ import { DonemOzetTablosu } from "@/components/DonemOzetTablosu";
 import { JsonLd } from "@/components/JsonLd";
 import { Kaynaklar } from "@/components/Kaynaklar";
 import { ProgramTablosu } from "@/components/ProgramTablosu";
+import { TabloNotu } from "@/components/TabloNotu";
 import { dalAdi, sayi } from "@/lib/bicim";
 import { baslik, kirinti, kirp, pageMeta } from "@/lib/site";
 import { dalOzetleri, dallar, tabanaGore } from "@/lib/veri";
@@ -43,7 +44,7 @@ export default async function Sayfa(p: Params) {
         Yerleştirme {turler.map((t) => `${t} puanıyla`).join(" ve ")} yapılır.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold">Dönemlere göre</h2>
+      <h2 className="mt-8 text-xl font-bold">Dönemlere göre (genel ve yabancı uyruklu birlikte)</h2>
       <p className="mt-1 mb-3 text-sm text-soluk">Genel ve yabancı uyruklu kontenjanlar birlikte; “taban” programın en küçük puanıdır, puanı oluşmayan programlar ortancaya katılmaz.</p>
       <DonemOzetTablosu ozetler={dalOzetleri(d.ad)} aciklama={`${dalAdi(d.ad)} dalının dönem toplamları`} />
 
@@ -55,6 +56,7 @@ export default async function Sayfa(p: Params) {
         <h2 className="mt-8 text-xl font-bold">Yabancı uyruklu kontenjanları</h2>
         <div className="yuzey mt-3 overflow-hidden"><ProgramTablosu programlar={ybu} baslik="kurum" aciklama={`${dalAdi(d.ad)} yabancı uyruklu kontenjanları`} /></div>
       </>)}
+      <TabloNotu programlar={d.programlar} kurumAdlari />
       <Kaynaklar />
     </article>
   );

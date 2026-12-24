@@ -4,12 +4,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { JsonLd } from "@/components/JsonLd";
+import { HizmetCalisani } from "@/components/HizmetCalisani";
 import { CerezBandi, UstCubuk } from "@/components/Kabuk";
 import { CEREZ_BETIGI, ONAY_BETIGI, REKLAM_ETKIN, REKLAM_ISTEMCI } from "@/lib/reklam";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-const manrope = Manrope({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
+const manrope = Manrope({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope", display: "optional" });
+// optional: yazı tipi ilk boyamaya yetişmezse o ziyarette boyutu ayarlı yedek yazı kalır; sonradan değişip metni yeniden boyamaz (LCP, CLS)
 const mono = Roboto_Mono({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], variable: "--font-roboto-mono", display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -53,6 +55,7 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
           </div>
         </footer>
         <CerezBandi />
+        <HizmetCalisani />
       </body>
     </html>
   );

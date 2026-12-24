@@ -46,7 +46,12 @@ export default function Sayfa() {
       <ul>
         {Object.entries(p.donusum.degiskenler).map(([k, a]) => <li key={k}><strong className="font-mono">{k}</strong>: {a}</li>)}
       </ul>
-      <p>Adayın ağırlıklı puanı en büyük ağırlıklı puana eşitse (AP = EBAP) formül 55 + 30 = 85 verir; en yüksek puan bu yüzden 85&apos;tir. Formül kılavuzda görsel olarak yer aldığından sayfa görüntüsünden aktarılmıştır.</p>
+      <p>Kılavuzda formülün çözümlü bir örneği yok. Formülün iki uç noktası doğrudan formülden çıkar:</p>
+      <ul>
+        <li><strong className="font-mono">AP = EBAP</strong>: pay paydaya eşit olur, oran 1&apos;dir; sınav puanı 55 + 30 × 1 = <strong>85</strong>. En yüksek puan bu yüzden 85&apos;tir.</li>
+        <li><strong className="font-mono">AP = X + S ÷ 7</strong>: pay, yani 7 × (AP − X) − S, sıfır olur; sınav puanı 55 + 30 × 0 = <strong>55</strong>. Ağırlıklı puanı bunun altında kalan adayın sınav puanı 55&apos;in altına düşer.</li>
+      </ul>
+      <p>Bu iki nokta arasında puan doğrusal artar. Formül kılavuzda görsel olarak yer aldığından sayfa görüntüsünden aktarılmıştır.</p>
 
       <h2>5. Yerleştirme barajı</h2>
       <p>Programlara, ilgili puanı <strong>{p.baraj} veya daha yüksek</strong> olanlar arasından seçme yapılır; puanı {p.baraj}&apos;ten düşük olanlar o puan türüyle öğrenci alan programların yerleştirmesine katılmaz (md. 5.5). Hangi dalın hangi puanla seçtiği kontenjan tablosunda yazılıdır; programın sayfasında “Puan türü” satırında görebilirsiniz.</p>

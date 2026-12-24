@@ -5,6 +5,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { Kaynaklar } from "@/components/Kaynaklar";
 import { ProgramTablosu } from "@/components/ProgramTablosu";
+import { TabloNotu } from "@/components/TabloNotu";
 import { ilAdi, sayi } from "@/lib/bicim";
 import { kurumKisa, slugla } from "@/lib/model";
 import { baslik, kirinti, kirp, pageMeta } from "@/lib/site";
@@ -35,6 +36,7 @@ export default async function Sayfa(p: Params) {
       <h1 className="mt-4 text-2xl leading-tight font-extrabold text-petrol md:text-4xl">{g.ad}</h1>
       <p className="mt-3 max-w-3xl">2026-TUS 2. Dönem kontenjan tablosunda bu kurumda <strong>{sayi(ps.length)}</strong> program ve toplam <strong>{sayi(ps.reduce((t, x) => t + x.kontenjan, 0))}</strong> kontenjan var. Sıralama 2026/2 en küçük puana göredir.</p>
       <div className="yuzey mt-6 overflow-hidden"><ProgramTablosu programlar={ps} baslik="dal" ilGoster={false} aciklama={`${g.ad} programları`} /></div>
+      <TabloNotu programlar={ps} />
       <AdSlot yer="icerik" />
       <Kaynaklar />
     </article>

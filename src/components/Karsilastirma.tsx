@@ -26,12 +26,12 @@ export function Karsilastirma() {
   };
 
   if (hata) return <div className="not" role="alert">Program bilgileri yüklenemedi. <button type="button" className="dg-sade ml-2" onClick={yukle}>Yeniden dene</button></div>;
-  if (!satirlar) return <p className="min-h-[40vh] text-soluk" role="status">Yükleniyor…</p>;
+  if (!satirlar) return <p className="text-soluk" role="status">Yükleniyor…</p>;
 
   const gosterilen = (secili ?? liste.slice(0, EN_COK)).filter((s) => satirlar.has(s)).map((s) => satirlar.get(s)!);
   const satir = (etiket: string, f: (x: Satir) => React.ReactNode, mono = false) => (
     <tr>
-      <th scope="row" className="w-40">{etiket}</th>
+      <th scope="row" className="sticky left-0 z-10 w-28 bg-kart text-xs md:w-40 md:text-sm">{etiket}</th>
       {gosterilen.map((x) => <td key={x.slug} className={mono ? "font-mono" : ""}>{f(x)}</td>)}
     </tr>
   );
@@ -62,8 +62,11 @@ export function Karsilastirma() {
       {gosterilen.length < 2 ? (
         <p className="not mt-5">Karşılaştırmak için en az iki program seçin. Programları <Link href="/" className="font-semibold underline">arama ekranından</Link> taslağınıza ekleyebilirsiniz.</p>
       ) : (
-        <div className="yuzey mt-5 overflow-x-auto" role="region" aria-label="Karşılaştırma tablosu" tabIndex={0}>
-          <table className="tablo min-w-[36rem]">
+        <>
+        {/* İki program dar ekrana sığar; üç-dört programda tablo yana kayar, etiket sütunu sabit kalır */}
+        {gosterilen.length > 2 && <p className="mt-5 text-sm text-soluk md:hidden">{gosterilen.length} program yan yana: tabloyu sola kaydırarak diğer programları görün.</p>}
+        <div className="yuzey mt-2 overflow-x-auto md:mt-5" role="region" aria-label="Karşılaştırma tablosu" tabIndex={0}>
+          <table className="tablo w-full" style={gosterilen.length > 2 ? { minWidth: `${7 + gosterilen.length * 9}rem` } : undefined}>
             <caption className="sr-only">Seçilen programların karşılaştırması</caption>
             <thead>
               <tr>
@@ -88,6 +91,7 @@ export function Karsilastirma() {
             </tbody>
           </table>
         </div>
+        </>
       )}
       <p className="mt-3 text-xs text-soluk">“—”: belgede değer yok (yerleşen olmadı). Özel koşullar ve 2025 puanları için programın sayfasına bakın.</p>
     </div>

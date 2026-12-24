@@ -11,9 +11,11 @@ TUS adayları için bağımsız tercih hazırlık rehberi: ÖSYM TUS tercih kıl
 | 0 | İskelet, ortak altyapı, kimlik, kabuk, yasal sayfalar, SSS iskeleti, manifest ve simgeler, robots/sitemap, 404, reklam yerleri | tamam |
 | 1 | Veri: `data/raw/` altındaki resmî ÖSYM belgelerinden ayrıştırma, doğrulama, bağımsız ikinci okuma, `DATA_SOURCES.md` | tamam (24.12.2026; iki okuyucu arasında 0 fark) |
 | 2 | Arayüz: arama/süzgeç, ayrıntı, puan hesabı, tercih listesi ve paylaşım, SEO sayfaları, rehber yazıları | tamam (24.12.2026): arama, puanla karşılaştırma, program ayrıntısı, dal/il/kurum sayfaları, taslak, karşılaştırma, 3 rehber yazısı |
-| 3 | Kalite: Lighthouse, axe, CLS, taşma, JSON-LD, kullanıcı akışı denetimi | — |
+| 3 | Kalite: Lighthouse, axe, CLS, taşma, JSON-LD, hidrasyon, kullanıcı akışı denetimi, çevrimdışı kullanım, Play görselleri | tamam (24.12.2026) |
 
-Veri yayımlanana kadar bütün sayfalar `noindex` ve sitemap boştur (`src/lib/site.ts` → `SITE.dizinde`). Veri doğrulanıp araçlar yayına girince `dizinde: true` yapılır.
+Sayfalar dizine açıktır ve sitemap doludur (`src/lib/site.ts` → `SITE.dizinde: true`). Program şablonu (`/program/`), tercih taslağı, karşılaştırma ve çevrimdışı sayfası kişisel ya da şablon olduğundan `noindex` kalır ve sitemap'e girmez. Derlemede `NEXT_PUBLIC_SITE_URL=https://uzmanlikyolu.com` verilmezse canonical adresler localhost olur.
+
+Çevrimdışı: `src/pwa/sw.js` (derlemede `src/app/sw.js/route.ts` sürüm damgalayıp `/sw.js` yazar) ana sayfayı, taslağı, karşılaştırmayı, program şablonunu ve `/veri/indeks.json`'ı kurulumda önbelleğe alır; açılan kurum parçaları ve sayfalar da saklanır. Önbellekte olmayan sayfa için `/cevrimdisi/` gösterilir.
 
 ## Veri kuralları
 

@@ -19,7 +19,8 @@ export default function Sayfa() {
   const { kisaltmalar, kaynak } = veri();
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:py-10">
-      <ProgramAyrinti kisaltmalar={{ sinif: kisaltmalar.sinif, tur: kisaltmalar.tur }} dipnot={kaynak.dipnot} />
+      {/* Yükleme, hata ve sonuç durumları aynı en az yükseklikte: Kaynaklar görünür alanda kaymaz (CLS) */}
+      <div className="min-h-[100svh]"><ProgramAyrinti kisaltmalar={{ sinif: kisaltmalar.sinif, tur: kisaltmalar.tur }} dipnot={kaynak.dipnot} /></div>
       <AdSlot yer="icerik" />
       <Kaynaklar />
     </div>

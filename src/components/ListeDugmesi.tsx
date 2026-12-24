@@ -16,7 +16,7 @@ export function ListeDugmesi({ slug, ad, kucuk = false }: { slug: string; ad: st
         onClick={() => { if (var_) { listedenCikar(slug); setDolu(false); } else setDolu(!listeyeEkle(slug)); }}
         className={`${var_ ? "dg-ana" : "dg-sade"} ${sinif}`}
       >
-        {var_ ? "Taslakta ✓" : "Taslağa ekle"}<span className="sr-only">{`: ${ad}`}</span>
+        {var_ ? "Taslakta ✓" : "Taslağa ekle"}<span className="sr-only">{` – ${ad}`}</span>
       </button>
       {dolu && <span role="status" className="text-xs text-mercan">Taslak dolu ({TERCIH_SINIRI} tercih).</span>}
     </span>

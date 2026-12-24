@@ -61,11 +61,11 @@ export function TercihListesi() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 yazdirma">
-        <p><strong className="font-mono">{sayi(gecerli.length)}</strong> / {TERCIH_SINIRI} tercih</p>
+        <p id="taslak-sayac" tabIndex={-1} className="outline-none"><strong className="font-mono">{sayi(gecerli.length)}</strong> / {TERCIH_SINIRI} tercih</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="dg-sade" disabled={!gecerli.length} onClick={kopyala}>Bağlantıyla paylaş</button>
           <button type="button" className="dg-sade" disabled={!gecerli.length} onClick={() => print()}>Yazdır</button>
-          <Link href={`/karsilastir/?p=${gecerli.slice(0, 4).join(",")}`} aria-disabled={gecerli.length < 2} className={`dg-sade ${gecerli.length < 2 ? "pointer-events-none opacity-45" : ""}`}>İlk 4&apos;ü karşılaştır</Link>
+          <Link href={`/karsilastir/?p=${gecerli.slice(0, 4).join(",")}`} aria-disabled={gecerli.length < 2} className={`dg-sade ${gecerli.length < 2 ? "pointer-events-none opacity-45" : ""}`}>{gecerli.length > 4 ? "İlk 4 programı karşılaştır" : "Karşılaştır"}</Link>
         </div>
       </div>
       <p role="status" className="mt-2 text-sm text-basari yazdirma">{mesaj}</p>
@@ -92,9 +92,9 @@ export function TercihListesi() {
                   <p className="text-xs text-soluk">{ilAdi(x.il)} · {x.tur} · {x.puanTuru} puanı · {sayi(x.kontenjan)} kontenjan{x.ybu ? " · YBU" : ""} · 2026/2 en küçük <span className="font-mono">{puan(x.taban)}</span></p>
                 </div>
                 <div className="col-span-2 flex gap-2 md:col-span-1 yazdirma">
-                  <button type="button" className="dg-sade" aria-label={`${ad}: yukarı taşı`} disabled={i === 0} onClick={() => tasi(slug, -1)}>↑</button>
-                  <button type="button" className="dg-sade" aria-label={`${ad}: aşağı taşı`} disabled={i === gecerli.length - 1} onClick={() => tasi(slug, 1)}>↓</button>
-                  <button type="button" className="dg-vurgu" aria-label={`${ad}: taslaktan çıkar`} onClick={() => listedenCikar(slug)}>Çıkar</button>
+                  <button type="button" className="dg-sade" aria-label={`${ad}: yukarı taşı`} disabled={i === 0} onClick={() => { tasi(slug, -1); setMesaj(`${ad}: ${i}. sıraya taşındı.`); }}>↑</button>
+                  <button type="button" className="dg-sade" aria-label={`${ad}: aşağı taşı`} disabled={i === gecerli.length - 1} onClick={() => { tasi(slug, 1); setMesaj(`${ad}: ${i + 2}. sıraya taşındı.`); }}>↓</button>
+                  <button type="button" className="dg-vurgu" aria-label={`${ad}: taslaktan çıkar`} onClick={() => { listedenCikar(slug); setMesaj(`${ad} taslaktan çıkarıldı.`); document.getElementById("taslak-sayac")?.focus(); }}>Çıkar</button>
                 </div>
               </li>
             );

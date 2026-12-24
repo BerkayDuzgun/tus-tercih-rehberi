@@ -17,7 +17,7 @@ export default function Sayfa() {
       <div className="yuzey mt-6 overflow-hidden">
         <table className="yigin">
           <caption className="sr-only">Uzmanlık dalları</caption>
-          <thead><tr><th scope="col">Uzmanlık dalı</th><th scope="col" className="sayi">Program</th><th scope="col" className="sayi">Kontenjan</th><th scope="col" className="sayi">Ortanca taban</th></tr></thead>
+          <thead><tr><th scope="col">Uzmanlık dalı</th><th scope="col" className="sayi">Program</th><th scope="col" className="sayi">Kontenjan</th><th scope="col" className="sayi">Ortanca taban (genel kontenjan, 2026/2)</th></tr></thead>
           <tbody>
             {ds.map((d) => {
               const genel = d.programlar.filter((p) => !p.ybu);
@@ -27,7 +27,7 @@ export default function Sayfa() {
                   <td className="bas"><Link href={`/dal/${d.slug}/`} className="inline-flex min-h-11 items-center font-semibold text-petrol underline decoration-cizgi-koyu underline-offset-4 md:min-h-0">{dalAdi(d.ad)}</Link></td>
                   <td data-etiket="Program:" className="sayi">{sayi(d.programlar.length)}</td>
                   <td data-etiket="Kontenjan:" className="sayi">{sayi(d.programlar.reduce((t, p) => t + p.kontenjan, 0))}</td>
-                  <td data-etiket="Ortanca taban:" className="sayi">{puan(o)}</td>
+                  <td data-etiket="Ortanca taban (genel, 2026/2):" className="sayi">{puan(o)}</td>
                 </tr>
               );
             })}

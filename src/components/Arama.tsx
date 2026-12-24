@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { ListeDugmesi } from "@/components/ListeDugmesi";
 import { dalAdi, ilAdi, puan as puanYaz, sayi } from "@/lib/bicim";
 import { indeksiAl, programYolu, type Satir } from "@/lib/indeks";
 import { liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
+import { BARAJ, EN_YUKSEK_PUAN } from "@/lib/sabit";
 import { puanlariYaz, usePuanlar } from "@/lib/store";
 import { SINIR, durum, katla, type Durum } from "@/lib/arama";
 
@@ -148,7 +149,7 @@ export function Arama() {
         {puanVar && (
           <p className="not">
             Karşılaştırma, programın <strong>2026-TUS 2. Dönem</strong> en küçük puanıyla yapılır; yeni dönemde kontenjan, aday sayısı ve tercihler değişir.
-            Fark {SIRADAN(SINIR)} puandan küçükse sonuç “sınırda” gösterilir. Bu site doğru-yanlış sayısından puan hesaplamaz: ÖSYM dönemin ortalama ve standart sapmasını yayımlamıyor.
+            Fark {SIRADAN(SINIR)} puandan küçükse sonuç “sınırda, kesin değil” diye gösterilir. Bu site doğru-yanlış sayısından puan hesaplamaz: ÖSYM dönemin ortalama ve standart sapmasını yayımlamıyor.
           </p>
         )}
       </form>
@@ -160,7 +161,7 @@ export function Arama() {
           <p className="text-soluk" role="status">Programlar yükleniyor…</p>
         ) : (
           <>
-            <p role="status" className="mb-3 text-sm"><strong className="font-mono">{sayi(sonuc.length)}</strong> program bulundu{sonuc.length > kac ? `; ilk ${sayi(kac)} gösteriliyor` : ""}.</p>
+            <p role="status" className="mb-3 text-sm"><strong className="font-mono">{sayi(sonuc.length)}</strong> {d.kont === "ybu" ? "yabancı uyruklu kontenjanlı" : "genel kontenjanlı"} program bulundu{sonuc.length > kac ? `; ilk ${sayi(kac)} gösteriliyor` : ""}.{d.kont === "genel" && <span className="text-soluk"> Yabancı uyruklu kontenjanlar için “Kontenjan türü” süzgecini değiştirin.</span>}</p>
             <ol className="grid gap-2">
               {sonuc.slice(0, kac).map((s, i) => <SonucSatiri key={s.slug} s={s} durum={durum(s, puanlar.k, puanlar.t)} sira={i} />)}
             </ol>
@@ -178,6 +179,13 @@ export function Arama() {
   );
 }
 
+/** Herkesin tercih edemeyeceği kontenjan türleri; metinler kontenjan tablosunun kısaltmalar sayfasından (2026/2 s. 103) */
+const KISITLI: Record<string, string> = {
+  KKTC: "Yalnızca KKTC uyruklu doktorlar tercih edebilir.",
+  BNDH: "KKTC uyruklu doktorlar için ayrılmış kontenjan.",
+  MAP: "Misafir askerî personel için ayrılmış kontenjan.",
+};
+
 function SonucSatiri({ s, durum: dr, sira }: { s: Satir; durum: Durum; sira: number }) {
   const ad = `${s.kurum} ${dalAdi(s.dal)}`;
   return (
@@ -186,6 +194,7 @@ function SonucSatiri({ s, durum: dr, sira }: { s: Satir; durum: Durum; sira: num
         <Link href={programYolu(s.slug)} className="inline-flex min-h-11 items-center font-bold text-petrol underline decoration-cizgi-koyu underline-offset-4 hover:decoration-mercan">{dalAdi(s.dal)}</Link>
         <p className="mt-0.5 text-sm">{s.kurum}</p>
         <p className="mt-1 text-xs text-soluk">{ilAdi(s.il)} · {s.tur} · {s.puanTuru} puanı · <span className="font-mono">{sayi(s.kontenjan)}</span> kontenjan</p>
+        {KISITLI[s.tur] && <p className="mt-1 text-xs font-semibold text-mercan">{KISITLI[s.tur]}</p>}
         {dr && <p className={`mt-2 inline-block rounded-md px-2 py-1 text-xs font-semibold ${ROZET[dr][1]}`}>{ROZET[dr][0]}</p>}
       </div>
       <div className="flex items-center justify-between gap-3 md:flex-col md:items-end">
@@ -203,6 +212,9 @@ function SonucSatiri({ s, durum: dr, sira }: { s: Satir; durum: Durum; sira: num
 function PuanAlani({ etiket, deger, degistir }: { etiket: string; deger: number | null; degistir: (n: number | null) => void }) {
   const [metin, setMetin] = useState(deger === null ? "" : String(deger).replace(".", ","));
   const [hatali, setHatali] = useState(false);
+  const id = useId();
+  const n = coz(metin);
+  const barajAlti = !hatali && n !== null && n < BARAJ;
   useEffect(() => {
     // Başka yerden (Temizle, başka sekme) değişirse kutuyu eşitle
     setMetin((m) => { const n = coz(m); return n === deger ? m : deger === null ? "" : String(deger).replace(".", ","); });
@@ -212,17 +224,18 @@ function PuanAlani({ etiket, deger, degistir }: { etiket: string; deger: number 
       <span className="etiket">{etiket}</span>
       <input
         type="text" inputMode="decimal" autoComplete="off" placeholder="ör. 62,5" className="alan font-mono"
-        value={metin} aria-invalid={hatali || undefined}
+        value={metin} aria-invalid={hatali || undefined} aria-describedby={hatali || barajAlti ? id : undefined}
         onChange={(e) => {
           const m = e.target.value;
           setMetin(m);
           const n = coz(m);
-          const gecerli = m.trim() === "" || (n !== null && n >= 0 && n <= 100);
+          const gecerli = m.trim() === "" || (n !== null && n >= 0 && n <= EN_YUKSEK_PUAN);
           setHatali(!gecerli);
           degistir(gecerli ? n : null);
         }}
       />
-      {hatali && <span className="text-xs text-mercan">0 ile 100 arasında bir puan yazın (ör. 62,48).</span>}
+      {hatali && <span id={id} className="text-xs text-mercan">0 ile {EN_YUKSEK_PUAN} arasında bir puan yazın; TUS puanı en fazla {EN_YUKSEK_PUAN}&apos;tir (ör. 62,48).</span>}
+      {barajAlti && <span id={id} className="text-xs text-mercan">Puanınız {BARAJ} barajının altında: bu puan türüyle öğrenci alan programların yerleştirmesine katılamazsınız (kılavuz md. 5.5).</span>}
     </label>
   );
 }

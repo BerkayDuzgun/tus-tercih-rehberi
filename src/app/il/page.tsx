@@ -17,7 +17,7 @@ export default function Sayfa() {
           <li key={g.slug}>
             <Link href={`/il/${g.slug}/`} className="yuzey flex min-h-11 items-center justify-between gap-3 px-3 py-2 hover:border-petrol">
               <span className="font-semibold text-petrol">{ilAdi(g.ad)}</span>
-              <span className="font-mono text-sm text-soluk">{sayi(g.programlar.length)} program · {sayi(g.programlar.reduce((t, p) => t + p.kontenjan, 0))} kont.</span>
+              <span className="font-mono text-sm text-soluk">{sayi(g.programlar.length)} program · {sayi(g.programlar.reduce((t, p) => t + p.kontenjan, 0))} kontenjan</span>
             </Link>
           </li>
         ))}

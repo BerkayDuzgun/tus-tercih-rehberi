@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import { TercihListesi } from "@/components/TercihListesi";
 import { TERCIH_SINIRI } from "@/lib/sabit";
 import { pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta("TUS tercih taslağım – Uzmanlık Yolu",
-  "Seçtiğiniz TUS programlarını sıralayın, yazdırın ve bağlantıyla paylaşın. Taslak yalnızca bu cihazda saklanır, hiçbir kuruma gönderilmez.", "/tercihlerim/");
+export const metadata: Metadata = {
+  ...pageMeta("TUS tercih taslağım – Uzmanlık Yolu",
+  "Seçtiğiniz TUS programlarını sıralayın, yazdırın ve bağlantıyla paylaşın. Taslak yalnızca bu cihazda saklanır, hiçbir kuruma gönderilmez.", "/tercihlerim/"),
+  robots: { index: false, follow: true },
+};
 
 export default function Sayfa() {
   return (

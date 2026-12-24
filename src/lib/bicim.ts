@@ -29,7 +29,11 @@ export function dalAdi(s: string): string {
 }
 
 /** "İSTANBUL" → "İstanbul" */
+/** Kontenjan tablosunda kısaltılmış ya da ayrık yazılan il adlarının resmî yazımı (yalnız gösterim; adresler değişmez) */
+const IL_YAZIMI: Record<string, string> = { KKTC: "KKTC", AFYON: "Afyonkarahisar", "KAHRAMAN MARAŞ": "Kahramanmaraş" };
 export function ilAdi(s: string): string {
+  const ozel = IL_YAZIMI[s.toLocaleUpperCase("tr")];
+  if (ozel) return ozel;
   return s.toLocaleLowerCase("tr").replace(/(^|[\s-])(\S)/g, (_, a: string, b: string) => a + b.toLocaleUpperCase("tr"));
 }
 

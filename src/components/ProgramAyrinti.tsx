@@ -59,10 +59,11 @@ export function ProgramAyrinti({ kisaltmalar, dipnot }: { kisaltmalar: Kisaltmal
 
   useEffect(() => {
     if (d.tur === "hazir") document.title = `${dalAdi(d.p.alan)} – ${kurumKisa(d.p.kurum)} – Uzmanlık Yolu`;
+    else if (d.tur === "yok") document.title = "Program bulunamadı – Uzmanlık Yolu";
   }, [d]);
 
   if (d.tur === "yukleniyor") return (
-    <div className="min-h-[70vh]">
+    <div>
       <h1 className="sr-only">Program ayrıntısı</h1>
       <p className="py-10 text-soluk" role="status">Program bilgileri yükleniyor…</p>
     </div>

@@ -10,10 +10,10 @@ export const SITE = {
   /** Gerçek reklam etkinse AdSense istemci kimliği, değilse boş (yasal metinler buna göre değişir) */
   adClient: REKLAM_ETKIN ? REKLAM_ISTEMCI : "",
   /**
-   * Veri ve araçlar yayımlanana kadar (Faz 2) sayfalar arama motorlarına kapalıdır: yalnızca yasal sayfalar ve
-   * tanıtım olan bir siteyi dizine sokmak, veri gelince yeniden değerlendirme gerektirir. Veri geldiğinde true yapın.
+   * true: sayfalar dizine açık, sitemap dolu (Faz 3, koordinatör kararı). false yapılırsa bütün sayfalar noindex olur
+   * ve sitemap boşalır; yayın öncesi deneme derlemeleri için.
    */
-  dizinde: false,
+  dizinde: true,
   tema: "#0B4F6C",
 };
 

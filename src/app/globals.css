@@ -73,6 +73,8 @@
   .kurum-liste a { @apply flex min-h-11 flex-col justify-center rounded-md border border-cizgi bg-kart px-3 py-2 hover:border-petrol; }
   .kurum-liste b { @apply font-semibold text-petrol; }
   .kurum-liste small { @apply text-sm text-soluk; }
+  /* Konum (kırıntı) bağlantıları: dokunma hedefi 44 px yüksek */
+  nav[aria-label="Konum"] a { @apply inline-flex min-h-11 min-w-11 items-center; }
   /* Program tablosu (ProgramTablosu.tsx): hücreler sınıfsız; sütunlar sıraya göre biçimlenir */
   .pt td:first-child a { @apply font-semibold text-petrol underline decoration-cizgi-koyu underline-offset-4 hover:decoration-mercan; }
   .pt small { @apply text-xs text-soluk; }
@@ -83,25 +85,27 @@
   @media (max-width: 47.99rem) {
     .pt td:first-child { @apply col-span-2; }
     .pt td:nth-child(n+2) { @apply text-left; }
-    .pt td:nth-child(n+2)::before { @apply mr-1 font-sans text-xs font-semibold text-soluk; }
+    .pt td:nth-child(n+2)::before { @apply block font-sans text-xs font-semibold whitespace-normal text-soluk; }
     .pt td:nth-child(2)::before { content: "Tür:"; }
     .pt td:nth-child(3)::before { content: "Kontenjan:"; }
-    .pt td:nth-child(4)::before { content: "2026/2:"; }
-    .pt td:nth-child(5)::before { content: "2026/1:"; }
+    .pt td:nth-child(4)::before { content: "2026/2 en küçük:"; }
+    .pt td:nth-child(5)::before { content: "2026/2 en büyük:"; }
+    .pt td:nth-child(6)::before { content: "2026/1 en küçük:"; }
     .pt-il td:nth-child(2)::before { content: "İl:"; }
     .pt-il td:nth-child(3)::before { content: "Tür:"; }
     .pt-il td:nth-child(4)::before { content: "Kontenjan:"; }
-    .pt-il td:nth-child(5)::before { content: "2026/2:"; }
-    .pt-il td:nth-child(6)::before { content: "2026/1:"; }
+    .pt-il td:nth-child(5)::before { content: "2026/2 en küçük:"; }
+    .pt-il td:nth-child(6)::before { content: "2026/2 en büyük:"; }
+    .pt-il td:nth-child(7)::before { content: "2026/1 en küçük:"; }
   }
   @media (max-width: 47.99rem) {
     .yigin thead { @apply sr-only; }
-    .yigin tr { @apply grid grid-cols-2 gap-x-3 gap-y-1 border-b border-cizgi py-3; }
-    .yigin td, .yigin tbody th { @apply border-0 p-0; }
+    .yigin tr { @apply grid grid-cols-2 gap-x-3 gap-y-2 border-b border-cizgi px-3 py-3; }
+    .yigin td, .yigin tbody th { @apply min-w-0 border-0 p-0; }
     .yigin tbody th { @apply col-span-2; }
     .yigin td.bas { @apply col-span-2; }
     .yigin td.sayi { @apply text-left; }
-    .yigin td[data-etiket]::before { content: attr(data-etiket) " "; @apply mr-1 font-sans text-xs font-semibold text-soluk; }
+    .yigin td[data-etiket]::before { content: attr(data-etiket); @apply block font-sans text-xs font-semibold whitespace-normal text-soluk; }
   }
   /* Uzun yazı sayfaları (yasal metinler, SSS, rehber) */
   .yazi { @apply mx-auto max-w-3xl px-4 py-8 leading-relaxed; }

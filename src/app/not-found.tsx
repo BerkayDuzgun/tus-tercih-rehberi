@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
-/** 404: kısa açıklama ve sitedeki sabit sayfalara bağlantılar (Faz 2'de arama formu eklenir) */
-const DIZIN = [["/", "Ana sayfa"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"]] as const;
+export const metadata: Metadata = { title: "Sayfa bulunamadı – Uzmanlık Yolu", robots: { index: false, follow: true } };
+
+/** 404: kısa açıklama ve sitedeki sabit sayfalara bağlantılar */
+const DIZIN = [["/", "Ana sayfa: program ara"], ["/dal/", "Uzmanlık dalları"], ["/tercihlerim/", "Tercih taslağım"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"]] as const;
 
 export default function Yok() {
   return (
