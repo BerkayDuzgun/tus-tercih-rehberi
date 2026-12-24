@@ -4,11 +4,10 @@ import { usePathname } from "next/navigation";
 import { BrandLogo } from "./BrandLogo";
 import { reklamReddiniIsle } from "@/lib/reklam";
 import { SITE } from "@/lib/site";
-import { useOnay, yaz } from "@/lib/store";
+import { useListe, useOnay, yaz } from "@/lib/store";
 
-/** Üst menüdeki bağlantılar. Faz 2'de araç sayfaları (kadro ara, puan hesapla, tercihlerim) eklenecek. */
-/** [adres, ad, dar ekranda kısa ad] */
-const MENU = [["/sss/", "Sık sorulanlar", "SSS"], ["/hakkinda/", "Hakkında", "Hakkında"]] as const;
+/** Üst menü: [adres, ad, dar ekranda kısa ad]. Arama ana sayfadadır (logo). */
+const MENU = [["/dal/", "Uzmanlık dalları", "Dallar"], ["/rehber/", "Rehber", "Rehber"]] as const;
 
 /**
  * Açık başlık: beyaz şerit, altta ince çizgi, etkin bağlantıda mercan alt çizgi.
@@ -16,17 +15,27 @@ const MENU = [["/sss/", "Sık sorulanlar", "SSS"], ["/hakkinda/", "Hakkında", "
  */
 export function UstCubuk() {
   const yol = usePathname();
+  const n = useListe().length;
+  const sinif = (etkin: boolean) => `gecis inline-flex min-h-14 items-center border-b-2 px-2.5 text-sm font-semibold sm:px-3 ${etkin ? "border-mercan text-petrol" : "border-transparent text-soluk hover:text-petrol"}`;
   return (
     <header className="yazdirma border-b border-cizgi bg-kart">
       <div className="mx-auto flex max-w-7xl items-center gap-1 px-4">
         <Link prefetch={false} href="/" className="mr-auto flex min-h-14 items-center" aria-label="Uzmanlık Yolu TUS ana sayfa">
           {/* Tema başına bir logo; görünürlük sarmalayıcıda, çünkü logonun kendi inline-flex sınıfı "hidden"ı ezer */}
-          <span className="dark:hidden"><BrandLogo tur="tam" boyut={28} /></span><span className="hidden dark:inline"><BrandLogo tur="tam" ton="koyu" boyut={28} /></span>
+          {/* 400px altında yalnızca amblem: menü 360px'e sığsın */}
+          <span className="hidden min-[400px]:inline dark:!hidden"><BrandLogo tur="tam" boyut={28} /></span>
+          <span className="hidden min-[400px]:dark:!inline"><BrandLogo tur="tam" ton="koyu" boyut={28} /></span>
+          <span className="min-[400px]:hidden dark:hidden"><BrandLogo tur="amblem" boyut={30} /></span>
+          <span className="hidden dark:inline min-[400px]:dark:!hidden"><BrandLogo tur="amblem" ton="koyu" boyut={30} /></span>
         </Link>
         <nav aria-label="Ana menü" className="flex">
           {MENU.map(([h, ad, kisa]) => (
             <Link key={h} prefetch={false} href={h} aria-current={yol === h ? "page" : undefined}
-              className={`gecis inline-flex min-h-14 items-center border-b-2 px-2.5 text-sm font-semibold sm:px-3 ${yol === h ? "border-mercan text-petrol" : "border-transparent text-soluk hover:text-petrol"}`}>{kisa === ad ? ad : <><span className="sm:hidden">{kisa}</span><span className="hidden sm:inline">{ad}</span></>}</Link>))}
+              className={sinif(yol.startsWith(h))}>{kisa === ad ? ad : <><span className="sm:hidden">{kisa}</span><span className="hidden sm:inline">{ad}</span></>}</Link>))}
+          <Link prefetch={false} href="/tercihlerim/" aria-current={yol === "/tercihlerim/" ? "page" : undefined} className={sinif(yol === "/tercihlerim/")}>
+            <span className="sm:hidden">Taslak</span><span className="hidden sm:inline">Taslağım</span>{" "}
+            <span className="ml-1.5 inline-flex min-w-6 justify-center rounded-md bg-petrol-acik px-1.5 font-mono text-xs text-petrol">{n}</span>
+          </Link>
         </nav>
       </div>
     </header>

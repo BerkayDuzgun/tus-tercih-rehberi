@@ -23,9 +23,9 @@ Belgeler koordinatör oturum tarafından 24.12.2026'da tek tek indirildi (ÖSYM 
 
 Özetler `_ortak/veri/SHA256SUMS.txt` ile aynıdır (24.12.2026'da denetlendi). Ayrıca `.gitattributes` PDF'leri ikili sayar; klonda özet korunur.
 
-ÖSYM sınav takvimi (https://www.osym.gov.tr/Sayfa/SinavTakvimi) koordinatör oturum tarafından 24.12.2026'da bir kez kaydedildi; 2027 TUS tarihleri o kayıttan elle aktarıldı (`public/data/takvim.json`). 2027 tercih tarihleri takvimde henüz yok.
+ÖSYM sınav takvimi (https://www.osym.gov.tr/Sayfa/SinavTakvimi) koordinatör oturum tarafından 24.12.2026'da bir kez kaydedildi; 2027 TUS tarihleri o kayıttan elle aktarıldı (`data/json/takvim.json`). 2027 tercih tarihleri takvimde henüz yok.
 
-## Üretilen dosyalar (`public/data/`)
+## Üretilen dosyalar (`data/json/`)
 
 | Dosya | İçerik | Kayıt |
 |---|---|---|
@@ -38,6 +38,15 @@ Belgeler koordinatör oturum tarafından 24.12.2026'da tek tek indirildi (ÖSYM 
 | ozel-kosullar-2026-1.json, -2026-2.json | Tercih kılavuzundaki "Bk. N" açıklamaları | 16 ve 12 madde |
 | puan.json | Puan hesaplama kuralları (başvuru kılavuzu md. 4.2, 5.5) | — |
 | takvim.json | 2027 TUS başvuru, sınav ve sonuç tarihleri | 2 dönem |
+| kisaltmalar.json | Kontenjan tablosunun "Tanım ve kısaltmalar" sayfası (2026/2, s. 103), elle aktarıldı | 8 tür, 6 sınıf |
+
+`data/json/` tarayıcıya gönderilmez. Site derlenirken `src/lib/veri.ts` bu dosyaları okur ve şunları üretir:
+
+- dal, il ve kurum sayfaları (statik HTML);
+- `/veri/indeks.json`: arama, tercih taslağı ve karşılaştırma için hafif indeks (yaklaşık 2.941 satır);
+- `/veri/kurum/<kurum>.json`: program ayrıntısı (`/program/?p=<adres>`) için kurum başına parça; geçmiş puanlar ve özel koşul metinleri burada.
+
+Program başına statik sayfa üretilmez. 2.941 sayfa, Cloudflare Pages'in dağıtım başına 20.000 dosya sınırını aşıyordu.
 
 Komutlar: `npm run parse-data` (yeniden okur), `npm run validate-data` (doğrular).
 

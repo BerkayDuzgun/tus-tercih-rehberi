@@ -1,0 +1,182 @@
+/**
+ * TUS veri modeli: ayrıştırılmış ÖSYM tablolarından (data/json) sayfa ve arama verisini kuran saf işlevler.
+ * Dosya okumaz, içe aktarma yapmaz (node --test ile doğrudan sınanır; bkz. model.test.ts).
+ *
+ * Önemli belge bulguları (DATA_SOURCES.md):
+ * - Program kodları dönemden döneme aynı programı göstermez. Kalıcı kimlik, kontenjan tablosunun tüm
+ *   sütunlarından kurulan anahtardır (kurum, il, alan, tür, sınıf, puan türü, protokol, genel/YBU).
+ * - 2025 dönemlerinde kontenjan tablosu yok; yalnızca program adı + kontenjan türü tek ise eşleştirilir.
+ * - "--" hücresi null'dır: "belgede değer yok". 0 ya da "yerleşen yok" diye yorumlanmaz.
+ */
+
+export const DONEMLER = ["2026/2", "2026/1", "2025/2", "2025/1"] as const;
+export type Donem = (typeof DONEMLER)[number];
+
+export type KontenjanSatiri = {
+  kod: string; sinif: string; tur: string; il: string; kurum: string;
+  protokolUniversite: string | null; protokolFakulte: string | null; alan: string;
+  puanTuru: string; genel: number | null; ybu: number | null; ozel: number[]; sayfa: number;
+};
+export type SonucSatiri = {
+  kod: string; ad: string; kontenjanTuru: string; kontenjan: number; yerlesen: number; bos: number;
+  enKucuk: number | null; enBuyuk: number | null; birlikte: boolean; sayfa: number;
+};
+
+/** Bir programın bir dönemdeki yerleştirme sonucu. eslesti=false: önceki dönemle güvenle eşleştirilemedi */
+export type Gecmis =
+  | { donem: Donem; eslesti: true; kontenjan: number; yerlesen: number; bos: number; enKucuk: number | null; enBuyuk: number | null; birlikte: boolean; sayfa: number }
+  | { donem: Donem; eslesti: false; neden: "yok" | "belirsiz" };
+
+export type Program = {
+  slug: string; kod: string; kurum: string; il: string; alan: string; tur: string; sinif: string;
+  puanTuru: "K" | "T"; ybu: boolean; kontenjan: number;
+  protokolUniversite: string | null; protokolFakulte: string | null; ozel: number[]; sayfa: number;
+  /** Program adı sonuç belgesindeki gibi: "Kurum (İL)/ALAN" */
+  ad: string;
+  gecmis: Gecmis[];
+};
+
+const TR: Record<string, string> = { ç: "c", ğ: "g", ı: "i", i: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+
+/** Türkçe metinden adres parçası: küçük harf, ASCII, tire ile ayrılmış */
+export function slugla(s: string): string {
+  return s
+    .toLocaleLowerCase("tr")
+    .replace(/[çğıiöşüâîû]/g, (h) => TR[h] ?? h)
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Adreste ve kısa gösterimde kurum adının "T.C. Sağlık Bakanlığı" öneki atılır */
+export function kurumKisa(kurum: string): string {
+  return kurum.replace(/^T\.C\. Sağlık Bakanlığı\s+/, "");
+}
+
+/** Dönem içinde tekrarsız, dönemler arasında aynı programı gösteren anahtar */
+export function anahtar(k: KontenjanSatiri): string {
+  return JSON.stringify([k.kurum, k.il, k.alan, k.tur, k.sinif, k.puanTuru, k.protokolUniversite, k.protokolFakulte, k.genel === null]);
+}
+
+const SIRADAN_TUR = new Set(["ÜNİ", "EAH"]);
+
+/**
+ * Kalıcı adres: kurum + dal (+ olağan dışı tür, + yabancı uyruklu). Çakışma olursa puan türü, sonra protokol
+ * eklenir; yine çakışırsa hata verir (sessizce yanlış sayfaya bağlamaktansa derleme dursun).
+ */
+export function sluglar(satirlar: KontenjanSatiri[]): string[] {
+  const taban = satirlar.map((k) => {
+    const p = [kurumKisa(k.kurum), k.alan];
+    if (!SIRADAN_TUR.has(k.tur) && k.tur !== "YBU") p.push(k.tur);
+    if (k.genel === null) p.push("yabanci uyruklu");
+    return slugla(p.join(" "));
+  });
+  const say = (xs: string[]) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>());
+  let sonuc = taban;
+  const ekler: ((k: KontenjanSatiri) => string)[] = [
+    (k) => (k.puanTuru === "T" ? "t-puani" : "k-puani"),
+    (k) => slugla(k.protokolUniversite ?? "protokolsuz"),
+  ];
+  for (const ek of ekler) {
+    const m = say(sonuc);
+    if ([...m.values()].every((n) => n === 1)) break;
+    sonuc = sonuc.map((s, i) => ((m.get(s) ?? 0) > 1 ? `${s}-${ek(satirlar[i]!)}` : s));
+  }
+  const m = say(sonuc);
+  const cift = [...m].filter(([, n]) => n > 1).map(([s]) => s);
+  if (cift.length) throw new Error(`Tekrarlanan program adresi: ${cift.slice(0, 3).join(", ")}`);
+  return sonuc;
+}
+
+function gecmisSatiri(donem: Donem, s: SonucSatiri): Gecmis {
+  return { donem, eslesti: true, kontenjan: s.kontenjan, yerlesen: s.yerlesen, bos: s.bos, enKucuk: s.enKucuk, enBuyuk: s.enBuyuk, birlikte: s.birlikte, sayfa: s.sayfa };
+}
+
+/** Ad + kontenjan türü yalnızca tek satırda geçiyorsa o satır; birden çoksa belirsiz */
+function adIndeksi(satirlar: SonucSatiri[]) {
+  const m = new Map<string, SonucSatiri[]>();
+  for (const s of satirlar) {
+    const a = s.ad + "\u0000" + s.kontenjanTuru;
+    m.set(a, [...(m.get(a) ?? []), s]);
+  }
+  return m;
+}
+
+export type HamVeri = {
+  kontenjan: Record<"2026/2" | "2026/1", KontenjanSatiri[]>;
+  sonuc: Record<Donem, SonucSatiri[]>;
+};
+
+/** 2026/2 kontenjan tablosundaki her program için geçmiş dahil sayfa modeli */
+export function programlariKur(v: HamVeri): Program[] {
+  const guncel = v.kontenjan["2026/2"];
+  const slug = sluglar(guncel);
+  const sonuc262 = new Map(v.sonuc["2026/2"].map((s) => [s.kod, s]));
+  // 2026/1: aynı tam anahtar → o dönemin kodu → o dönemin sonucu
+  const kod261 = new Map(v.kontenjan["2026/1"].map((k) => [anahtar(k), k.kod]));
+  const sonuc261 = new Map(v.sonuc["2026/1"].map((s) => [s.kod, s]));
+  // 2025: yalnızca ad + tür tekse
+  const ad262 = adIndeksi(v.sonuc["2026/2"]);
+  const ad25 = { "2025/2": adIndeksi(v.sonuc["2025/2"]), "2025/1": adIndeksi(v.sonuc["2025/1"]) };
+
+  return guncel.map((k, i) => {
+    const s = sonuc262.get(k.kod);
+    if (!s) throw new Error(`2026/2 sonucu yok: ${k.kod}`);
+    const gecmis: Gecmis[] = [gecmisSatiri("2026/2", s)];
+    const eski = kod261.get(anahtar(k));
+    const s261 = eski ? sonuc261.get(eski) : undefined;
+    gecmis.push(s261 ? gecmisSatiri("2026/1", s261) : { donem: "2026/1", eslesti: false, neden: "yok" });
+    const adAnahtari = s.ad + "\u0000" + s.kontenjanTuru;
+    const tekBugun = (ad262.get(adAnahtari)?.length ?? 0) === 1;
+    for (const d of ["2025/2", "2025/1"] as const) {
+      const adaylar = ad25[d].get(adAnahtari) ?? [];
+      if (tekBugun && adaylar.length === 1) gecmis.push(gecmisSatiri(d, adaylar[0]!));
+      else gecmis.push({ donem: d, eslesti: false, neden: adaylar.length === 0 ? "yok" : "belirsiz" });
+    }
+    return {
+      slug: slug[i]!, kod: k.kod, kurum: k.kurum, il: k.il, alan: k.alan, tur: k.tur, sinif: k.sinif,
+      puanTuru: k.puanTuru === "T" ? "T" : "K", ybu: k.genel === null, kontenjan: (k.genel ?? k.ybu)!,
+      protokolUniversite: k.protokolUniversite, protokolFakulte: k.protokolFakulte, ozel: k.ozel, sayfa: k.sayfa,
+      ad: s.ad, gecmis,
+    };
+  });
+}
+
+/** Sonuç belgesindeki program adından dal: son "/" işaretinden sonrası */
+export function addanAlan(ad: string): string {
+  return ad.slice(ad.lastIndexOf("/") + 1);
+}
+
+export type DonemOzeti = {
+  donem: Donem; program: number; kontenjan: number; yerlesen: number; bos: number;
+  puanli: number; enDusuk: number | null; enYuksek: number | null; ortanca: number | null;
+};
+
+export function ortanca(xs: number[]): number | null {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const o = Math.floor(s.length / 2);
+  return s.length % 2 ? s[o]! : (s[o - 1]! + s[o]!) / 2;
+}
+
+/** Bir dönemin sonuç satırlarından özet (dal, il ya da kurum için önceden süzülmüş satırlar) */
+export function donemOzeti(donem: Donem, satirlar: SonucSatiri[]): DonemOzeti {
+  const puan = satirlar.map((s) => s.enKucuk).filter((x): x is number => x !== null);
+  const buyuk = satirlar.map((s) => s.enBuyuk).filter((x): x is number => x !== null);
+  return {
+    donem, program: satirlar.length,
+    kontenjan: satirlar.reduce((t, s) => t + s.kontenjan, 0),
+    yerlesen: satirlar.reduce((t, s) => t + s.yerlesen, 0),
+    bos: satirlar.reduce((t, s) => t + s.bos, 0),
+    puanli: puan.length,
+    enDusuk: puan.length ? Math.min(...puan) : null,
+    enYuksek: buyuk.length ? Math.max(...buyuk) : null,
+    ortanca: ortanca(puan),
+  };
+}
+
+/** En son dönemin (2026/2) en küçük puanı; yoksa null */
+export function sonTaban(p: Program): number | null {
+  const g = p.gecmis[0];
+  return g && g.eslesti ? g.enKucuk : null;
+}

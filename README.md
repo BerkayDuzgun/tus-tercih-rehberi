@@ -10,7 +10,7 @@ TUS adayları için bağımsız tercih hazırlık rehberi: ÖSYM TUS tercih kıl
 |---|---|---|
 | 0 | İskelet, ortak altyapı, kimlik, kabuk, yasal sayfalar, SSS iskeleti, manifest ve simgeler, robots/sitemap, 404, reklam yerleri | tamam |
 | 1 | Veri: `data/raw/` altındaki resmî ÖSYM belgelerinden ayrıştırma, doğrulama, bağımsız ikinci okuma, `DATA_SOURCES.md` | tamam (24.12.2026; iki okuyucu arasında 0 fark) |
-| 2 | Arayüz: arama/süzgeç, ayrıntı, puan hesabı, tercih listesi ve paylaşım, SEO sayfaları, rehber yazıları | — |
+| 2 | Arayüz: arama/süzgeç, ayrıntı, puan hesabı, tercih listesi ve paylaşım, SEO sayfaları, rehber yazıları | tamam (24.12.2026): arama, puanla karşılaştırma, program ayrıntısı, dal/il/kurum sayfaları, taslak, karşılaştırma, 3 rehber yazısı |
 | 3 | Kalite: Lighthouse, axe, CLS, taşma, JSON-LD, kullanıcı akışı denetimi | — |
 
 Veri yayımlanana kadar bütün sayfalar `noindex` ve sitemap boştur (`src/lib/site.ts` → `SITE.dizinde`). Veri doğrulanıp araçlar yayına girince `dizinde: true` yapılır.
@@ -29,7 +29,15 @@ npm install
 npm run dev          # geliştirme
 npm run build        # out/ üretir (postbuild: önden yükleme düzeltmesi, ads.txt, assetlinks.json)
 npm run typecheck
+npm test             # model ve arama birim sınamaları
+npm run parse-data   # data/raw → data/json (PyMuPDF)
+npm run validate-data
+npm run verify-second-reader   # bağımsız ikinci okumayla hücre hücre karşılaştırma
 ```
+
+### Veri akışı
+
+`data/raw/` (ÖSYM PDF) → `scripts/parse_tus.py` → `data/json/` (doğrulanmış tablolar, tarayıcıya gitmez) → derlemede `src/lib/veri.ts` → dal/il/kurum sayfaları, `/veri/indeks.json` ve `/veri/kurum/<kurum>.json`. Program ayrıntısı `/program/?p=<adres>`; adres kontenjan tablosunun tam anahtarından kurulur (`src/lib/model.ts`), çünkü ÖSYM program kodları dönemden döneme değişir. Ayrıntı: `DATA_SOURCES.md`.
 
 ### Ortak altyapı
 

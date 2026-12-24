@@ -1,4 +1,4 @@
-"""ÖSYM TUS belgelerini (data/raw) okuyup public/data altına JSON yazar.
+"""ÖSYM TUS belgelerini (data/raw) okuyup data/json altına JSON yazar.
 
 Okuma yöntemi: PyMuPDF tablo algılama (find_tables). Her sayfadaki 9 haneli
 kod sayısı ayrıca kelime koordinatlarından sayılır; iki sayı tutmazsa betik durur.
@@ -21,7 +21,7 @@ import pymupdf
 
 KOK = Path(__file__).resolve().parent.parent
 HAM = KOK / "data" / "raw"
-CIKTI = KOK / "public" / "data"
+CIKTI = KOK / "data" / "json"
 
 KOD = re.compile(r"\d{9}")
 

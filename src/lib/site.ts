@@ -17,8 +17,9 @@ export const SITE = {
   tema: "#0B4F6C",
 };
 
-/** Sitemap'e girecek sabit sayfalar; veriye bağlı sayfalar Faz 2'de eklenir */
-export const PAGES = ["/", "/sss/", "/hakkinda/", "/iletisim/", "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
+/** Sitemap'e girecek sabit sayfalar; dal, il ve kurum sayfaları sitemap.ts'de veriden eklenir */
+export const PAGES = ["/", "/dal/", "/il/", "/kurum/", "/rehber/", "/rehber/tus-puani-nasil-hesaplanir/", "/rehber/tus-tercih-kurallari/",
+  "/rehber/tus-2027-takvimi/", "/sss/", "/hakkinda/", "/iletisim/", "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 // Paylaşım görseli: kimlik ortadaki 630x630 karede durur (WhatsApp küçük önizlemesi ortadan kare keser).
 // Görsel değişince ?v= değerini artırın (sosyal ağ önbellekleri).
@@ -33,5 +34,24 @@ export function pageMeta(title: string, description: string, path: string): Meta
     title, description, alternates: { canonical: url },
     openGraph: { title, description, url, siteName: SITE.name, locale: "tr_TR", type: "website", images: [OG_GORSEL] },
     twitter: { card: "summary_large_image", title, description, images: [OG_GORSEL] },
+  };
+}
+
+/** Metni sözcük sınırında n karaktere kırpar (başlık ≤60, açıklama ≤155 kuralı için) */
+export function kirp(s: string, n: number): string {
+  if (s.length <= n) return s;
+  const k = s.slice(0, n - 1);
+  const b = k.lastIndexOf(" ");
+  return (b > n * 0.6 ? k.slice(0, b) : k).replace(/[\s,.;:–-]+$/, "") + "…";
+}
+
+/** Sayfa başlığı: "<konu> – Uzmanlık Yolu", toplam ≤60 karakter */
+export const baslik = (konu: string) => `${kirp(konu, 60 - " – Uzmanlık Yolu".length)} – Uzmanlık Yolu`;
+
+/** Ekmek kırıntısı yapısal verisi */
+export function kirinti(adimlar: [string, string][]) {
+  return {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: adimlar.map(([ad, yol], i) => ({ "@type": "ListItem", position: i + 1, name: ad, item: SITE.url + yol })),
   };
 }

@@ -1,0 +1,21 @@
+{
+  "kaynak": "2026-TUS 2. Dönem uzmanlık öğrencisi kontenjanları, son sayfa \"TANIM ve KISALTMALAR\" (tus2026_2_kontenjan.pdf, s. 103); 24.12.2026'da elle aktarıldı",
+  "sinif": {
+    "A": "Adli Tıp Kurumuna bağlı uzmanlık eğitimi veren kurumlar",
+    "E": "Enstitülere bağlı uzmanlık eğitimi veren kurumlar",
+    "K": "KKTC, Dr. Burhan Nalbantoğlu Devlet Hastanesi",
+    "PS": "Yapılan protokol çerçevesinde oluşturulan ortak eğitim programı",
+    "S": "Sağlık Bakanlığına bağlı uzmanlık eğitimi veren kurumlar",
+    "T": "Üniversitelere bağlı uzmanlık eğitimi veren kurumlar"
+  },
+  "tur": {
+    "ADL": "Kadrosu Adli Tıp Kurumu tarafından verilecek kontenjanlar",
+    "BNDH": "KKTC Dr. Burhan Nalbantoğlu Devlet Hastanesi'nde yarı süreli uzmanlık eğitimini tamamlayacak ve eğitimlerinin ikinci yarı süresini Sağlık Bakanlığınca belirlenen Eğitim ve Araştırma Hastanelerinde Yabancı Uyruklu uzmanlık öğrencisi statüsünde tamamlayacak KKTC uyruklu doktorlar için belirlenmiş kontenjanlar",
+    "EAH": "Sağlık Bakanlığı tarafından açılan kontenjanlar",
+    "İçişleri Bakanlığı": "İçişleri Bakanlığı Jandarma Genel Komutanlığı",
+    "KKTC": "Sağlık Bakanlığı tarafından açılan, yalnızca KKTC uyruklu doktorların tercih yapabilecekleri kontenjanlar",
+    "MAP": "Misafir Askeri Personel",
+    "ÜNİ": "Kadrosu Yükseköğretim Kurumu tarafından verilecek kontenjanlar",
+    "YBU": "Yabancı Uyruklular için açılan kontenjanlar"
+  }
+}

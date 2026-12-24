@@ -1,0 +1,42 @@
+import type { Program } from "@/lib/model";
+import { programYolu } from "@/lib/indeks";
+import { dalAdi, ilAdi, puan, sayi } from "@/lib/bicim";
+
+const kac = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/**
+ * Sunucuda çizilen program tablosu (dal, il, kurum sayfaları). baslik: satırın ana adı dal mı kurum mu.
+ * Puanlar: 2026/2 ve 2026/1 yerleştirmelerinin en küçük puanı; "—" belgede değer yok demektir.
+ *
+ * Gövde tek bir HTML dizgisi olarak basılır: büyük dallarda (150'yi aşkın satır) her satır hem HTML'de hem
+ * React yükünde yer aldığından, sınıfsız yalın satırlar sayfayı 150 KB sınırının altında tutar.
+ * Biçim ve dar ekrandaki hücre etiketleri globals.css içindeki .pt kurallarından gelir (sütun sırasına bağlı).
+ */
+export function ProgramTablosu({ programlar, baslik, ilGoster = true, aciklama }: {
+  programlar: Program[]; baslik: "dal" | "kurum"; ilGoster?: boolean; aciklama: string;
+}) {
+  const govde = programlar.map((p) => {
+    const g = p.gecmis[0]!, o = p.gecmis[1]!;
+    const not = [p.ybu && "Yabancı uyruklu", p.puanTuru === "T" && "T puanı"].filter(Boolean).join(" · ");
+    return `<tr><td><a href="${kac(programYolu(p.slug))}">${kac(baslik === "dal" ? dalAdi(p.alan) : p.kurum)}</a>${not ? `<small>${not}</small>` : ""}</td>`
+      + (ilGoster ? `<td>${kac(ilAdi(p.il))}</td>` : "")
+      + `<td>${kac(p.tur)}</td><td>${sayi(p.kontenjan)}</td><td>${g.eslesti ? puan(g.enKucuk) : "—"}</td>`
+      + `<td>${o.eslesti ? puan(o.enKucuk) : "<small>eşleşmedi</small>"}</td></tr>`;
+  }).join("");
+  return (
+    <table className={`yigin pt ${ilGoster ? "pt-il" : ""}`}>
+      <caption className="sr-only">{aciklama}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{baslik === "dal" ? "Uzmanlık dalı" : "Kurum"}</th>
+          {ilGoster && <th scope="col">İl</th>}
+          <th scope="col">Tür</th>
+          <th scope="col" className="sayi">Kontenjan</th>
+          <th scope="col" className="sayi">2026/2 en küçük</th>
+          <th scope="col" className="sayi">2026/1 en küçük</th>
+        </tr>
+      </thead>
+      <tbody dangerouslySetInnerHTML={{ __html: govde }} />
+    </table>
+  );
+}

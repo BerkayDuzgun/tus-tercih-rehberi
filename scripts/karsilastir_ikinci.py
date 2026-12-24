@@ -1,4 +1,4 @@
-"""Bağımsız ikinci okuyucunun CSV çıktısını public/data JSON'larıyla hücre hücre karşılaştırır.
+"""Bağımsız ikinci okuyucunun CSV çıktısını data/json JSON'larıyla hücre hücre karşılaştırır.
 
 Kullanım: py -I scripts/karsilastir_ikinci.py [klasör]   (varsayılan: data/dogrulama/cikti)
 İkinci okuyucu (pdfplumber, karakter düzeyi + çizgi ızgarası) data/dogrulama/ikinci_okuyucu
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-VERI = KOK / "public" / "data"
+VERI = KOK / "data" / "json"
 
 
 def m(v) -> str:

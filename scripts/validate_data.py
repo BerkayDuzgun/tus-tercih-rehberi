@@ -1,4 +1,4 @@
-"""public/data altındaki TUS JSON dosyalarını doğrular. Hata varsa çıkış kodu 1.
+"""data/json altındaki TUS JSON dosyalarını doğrular. Hata varsa çıkış kodu 1.
 
 Denetimler:
 - satır sayısı = belgede metin katmanından sayılan 9 haneli kod sayısı (find_tables'tan bağımsız)
@@ -22,7 +22,7 @@ from pathlib import Path
 import pymupdf
 
 KOK = Path(__file__).resolve().parent.parent
-VERI = KOK / "public" / "data"
+VERI = KOK / "data" / "json"
 HAM = KOK / "data" / "raw"
 BOZUK = re.compile("[\ufffd]|Ã|Ä|Å")
 KOD_SATIRI = re.compile(r"^\s*(\d{9})\s*$", re.M)
@@ -174,6 +174,10 @@ def main() -> None:
                 hata(f"{d} {kod}: alan {p['alan']!r} sonuç adında yok: {s['ad']!r}")
         if fark > 5:
             hata(f"{d}: toplam {fark} kontenjan farkı")
+    lejant = oku("kisaltmalar")
+    for p in oku("kontenjan-2026-2")["programlar"]:
+        if p["tur"] not in lejant["tur"] or p["sinif"] not in lejant["sinif"]:
+            hata(f"kontenjan-2026-2 {p['kod']}: tür {p['tur']!r} ya da sınıf {p['sinif']!r} kısaltmalarda yok")
     for n in notlar[:10]:
         print("not:", n)
     if hatalar:
