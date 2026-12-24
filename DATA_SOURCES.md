@@ -44,7 +44,7 @@ Komutlar: `npm run parse-data` (yeniden okur), `npm run validate-data` (doğrula
 ## Okuma yöntemi
 
 - **Birinci okuyucu** (`scripts/parse_tus.py`): PyMuPDF tablo algılama (`find_tables`). Her sayfada tablodan çıkan satır sayısı, sayfanın kelime katmanındaki 9 haneli kod sayısıyla karşılaştırılır; tutmazsa betik durur.
-- **İkinci okuyucu**: birinci okuyucunun kodunu görmeden, farklı yöntemle yazıldı. pdfplumber ile karakter düzeyinde okur; satır ve sütunları belgedeki tablo çizgilerinden (ızgara) kurar. `find_tables` kullanmaz. Çıktısı CSV'dir; `scripts/karsilastir_ikinci.py` iki okumayı hücre hücre karşılaştırır.
+- **İkinci okuyucu** (`data/dogrulama/ikinci_okuyucu/`, çıktısı `data/dogrulama/cikti/`): birinci okuyucunun kodunu görmeden, farklı yöntemle yazıldı. pdfplumber ile karakter düzeyinde okur; satır ve sütunları belgedeki tablo çizgilerinden (ızgara) kurar. `find_tables` kullanmaz. Çıktısı CSV'dir; `scripts/karsilastir_ikinci.py` iki okumayı hücre hücre karşılaştırır.
 - **Sonuç (24.12.2026):** 6 tabloda 163.804 hücrede **0 fark**. Satır sayıları ve tüm toplamlar iki okuyucuda aynı.
 - `pdftotext -layout` kullanılmadı: bu belgelerde satırları kaydırıyor, puan yanlış programa düşüyor.
 - Özel koşul metinleri tercih kılavuzundan kelime koordinatlarıyla okunur. Çerçeveli "Ek yerleştirmeye ilişkin bilgi" kutusu, sayfa üst ve alt bilgisi dışarıda bırakılır. Sayfa geçişindeki maddeler (Bk. 8, 9, 11) gözle denetlendi.

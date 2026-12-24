@@ -1,0 +1,75 @@
+İKİNCİ OKUYUCU ÖZETİ — pdfplumber 0.11.11, karakter koordinatları + tablo çizgileri (rects) ile hücre ızgarası
+Yöntem: her sayfada ince dikdörtgenlerden (genişlik<2 = dikey, yükseklik<2 = yatay çizgi) sütun sınırları ve satır bantları çıkarıldı;
+her karakter merkez noktasına göre (bant, sütun) hücresine atandı; hücre içinde karakterler top'a göre satırlara (tolerans 1.5pt) kümelenip x'e göre dizildi,
+satırlar boşlukla birleştirildi, boşluk dizileri teke indirildi. Satır = Kodu hücresi tam 9 haneli olan bant (her bantta tek kod olduğu doğrulandı).
+Boşluklar PDF'teki gerçek boşluk karakterlerinden; aralık tabanlı boşluk ekleme hiç tetiklenmedi (0 olay). Sütun çizgisini kesen karakter: 0. Tablo içinde hiçbir banda düşmeyen karakter: 0.
+
+== kontenjan_2026_1.csv (tus2026_1_kontenjan.pdf, 101 sayfa)
+  satır: 2898
+  toplam genel: 9855   toplam ybu: 300   (genel+ybu = 10155)
+  genel='--' satır: 234; ybu='--' satır: 2664; ikisi de sayı olan satır: 0
+  yinelenen kod: yok
+  hücrelerde '*' dipnot işareti: 0 (yalnızca başlıkta 'Özel Koşullar ve Açıklamalar*' ve sayfa altı '*Uzmanlık Programları ile ilgili Özel Koşullar ve Açıklamalarını mutlaka okuyunuz.' + sayfa no)
+  sınıf dağılımı: {'A': 1, 'T': 1554, 'K': 14, 'S': 1322, 'PS': 6, 'E': 1}
+  tür dağılımı: {'ADL': 1, 'İçişleri Bakanlığı': 10, 'MAP': 21, 'MSB': 39, 'BNDH': 14, 'EAH': 1260, 'KKTC': 68, 'ÜNİ': 1127, 'SBA': 145, 'YBU': 213}
+  puan türü: {'K': 2753, 'T': 145}
+  protokol üniversite dolu: 1328, protokol fakülte dolu: 1328; özel boş: 1320
+  sayfa 1-100: veri (her sayfada 12 sütunlu başlık bandı tekrar ediyor, aynı metin); sayfa 101: 'TANIM ve KISALTMALAR' lejantı (3 dikey çizgi), veri değil, atlandı.
+  belge sırası kod sırasına göre değil (kurum/il gruplu); CSV belge sırasında.
+
+== kontenjan_2026_2.csv (tus2026_2_kontenjan.pdf, 103 sayfa)
+  satır: 2941
+  toplam genel: 8353   toplam ybu: 284   (genel+ybu = 8637)
+  genel='--' satır: 249; ybu='--' satır: 2692; ikisi de sayı olan satır: 0
+  yinelenen kod: yok
+  hücrelerde '*' dipnot işareti: 0 (yalnızca başlıkta 'Özel Koşullar ve Açıklamalar*' ve sayfa altı '*Uzmanlık Programları ile ilgili Özel Koşullar ve Açıklamalarını mutlaka okuyunuz.' + sayfa no)
+  sınıf dağılımı: {'A': 1, 'T': 1528, 'K': 14, 'S': 1391, 'PS': 5, 'E': 2}
+  tür dağılımı: {'ADL': 1, 'İçişleri Bakanlığı': 10, 'MAP': 23, 'BNDH': 14, 'EAH': 1324, 'KKTC': 72, 'ÜNİ': 1271, 'YBU': 226}
+  puan türü: {'K': 2721, 'T': 220}
+  protokol üniversite dolu: 1396, protokol fakülte dolu: 1396; özel boş: 1284
+  sayfa 1-102: veri (her sayfada 12 sütunlu başlık bandı tekrar ediyor, aynı metin); sayfa 103: 'TANIM ve KISALTMALAR' lejantı (3 dikey çizgi), veri değil, atlandı.
+  belge sırası kod sırasına göre değil (kurum/il gruplu); CSV belge sırasında.
+
+== sonuc_2025_1.csv (tus2025_1_en_kucuk_buyuk.pdf, 62 sayfa)
+  satır: 2929
+  toplam kontenjan: 8883  yerleşen: 7546 ('*' atılarak)  boş: 1337
+  kontenjan != yerleşen + boş: 0 []
+  yinelenen kod: yok
+  '*' işaretli hücreler: yok
+  kontenjan türü: {'Genel': 2684, 'Yabancı Uyruklu': 245}
+  en_kucuk='--': 314, en_buyuk='--': 314; puanlar hep 5 ondalık, virgüllü; en_kucuk>en_buyuk: 0; yerleşen>0 iken '--' puan: 0; yerleşen=0 iken puan: 0
+
+== sonuc_2025_2.csv (tus2025_2_en_kucuk_buyuk.pdf, 62 sayfa)
+  satır: 2949
+  toplam kontenjan: 10439  yerleşen: 8443 ('*' atılarak)  boş: 1998
+  kontenjan != yerleşen + boş: 2 [('102900234', '2', '3*', '0'), ('103400220', '2', '3*', '0')]
+  yinelenen kod: yok
+  '*' işaretli hücreler: [('102900234', '3*'), ('103400220', '3*')]
+  kontenjan türü: {'Yabancı Uyruklu': 258, 'Genel': 2691}
+  en_kucuk='--': 310, en_buyuk='--': 310; puanlar hep 5 ondalık, virgüllü; en_kucuk>en_buyuk: 0; yerleşen>0 iken '--' puan: 0; yerleşen=0 iken puan: 0
+
+== sonuc_2026_1.csv (tus2026_1_en_kucuk_buyuk.pdf, 61 sayfa)
+  satır: 2898
+  toplam kontenjan: 10155  yerleşen: 8237 ('*' atılarak)  boş: 1921
+  kontenjan != yerleşen + boş: 3 [('500002425', '1', '2*', '0'), ('104100234', '1', '2*', '0'), ('105600241', '1', '2*', '0')]
+  yinelenen kod: yok
+  '*' işaretli hücreler: [('500002425', '2*'), ('104100234', '2*'), ('105600241', '2*')]
+  kontenjan türü: {'Genel': 2664, 'Yabancı Uyruklu': 234}
+  en_kucuk='--': 308, en_buyuk='--': 308; puanlar hep 5 ondalık, virgüllü; en_kucuk>en_buyuk: 0; yerleşen>0 iken '--' puan: 0; yerleşen=0 iken puan: 0
+
+== sonuc_2026_2.csv (tus2026_2_en_kucuk_buyuk.pdf, 62 sayfa)
+  satır: 2941
+  toplam kontenjan: 8637  yerleşen: 7625 ('*' atılarak)  boş: 1013
+  kontenjan != yerleşen + boş: 1 [('107400248', '1', '2*', '0')]
+  yinelenen kod: yok
+  '*' işaretli hücreler: [('107400248', '2*')]
+  kontenjan türü: {'Genel': 2692, 'Yabancı Uyruklu': 249}
+  en_kucuk='--': 281, en_buyuk='--': 281; puanlar hep 5 ondalık, virgüllü; en_kucuk>en_buyuk: 0; yerleşen>0 iken '--' puan: 0; yerleşen=0 iken puan: 0
+
+== Genel gözlemler
+- Sonuç dosyalarında yerleşen hücresindeki '*' son sayfanın altındaki dipnota bağlanıyor: '* 3 Eylül 2022 tarihli ve 31942 sayılı Resmi Gazete'de yayımlanarak yürürlüğe giren Tıpta ve Diş Hekimliğinde Uzmanlık Eğitimi Yönetmeliği'nin 13 üncü maddesinin 4 üncü fıkrası gereğince mesleki bilgi sınav puanı ve tercih sırası aynı olan adaylar, uzmanlık eğitimi programına birlikte yerleştirilmiştir.' (2025_2, 2026_1, 2026_2'de var; 2025_1'de yok). Bu satırlar kontenjan = yerleşen + boş kuralını bozan tek satırlar (boş=0, yerleşen = kontenjan+1).
+- Sonuç dosyalarında başlık bandı yalnızca 1. sayfada; dört dosyanın başlığı aynı: Program Kodu | Program Adı | Kontenjan Türü | Kontenjan Sayısı | Yerleşen Aday Sayısı | Boş Kalan Kontenjan Sayısı | En Küçük Puan | En Büyük Puan. Her sayfa başında '<yıl>-TUS <n>. Dönem Yerleştirme Sonuçlarına İlişkin En Küçük ve En Büyük Puanlar' başlığı.
+- Kontenjan dosyalarının başlıkları iki dönemde aynı (12 sütun).
+- Çapraz doğrulama: sonuc_2026_1/2 ile kontenjan_2026_1/2 aynı kod kümesi ve aynı sıra; her satırda sonuç kontenjanı = (Genel ise genel, Yabancı Uyruklu ise ybu) — 0 uyuşmazlık; program adı = kurum [+ ' (İL)'] + '/' + alan — 0 uyuşmazlık. genel+ybu toplamı sonuç kontenjan toplamına eşit (10155 ve 8637).
+- Kontenjan 'Tür' sütununda 10 satırda kısaltma yerine tam metin 'İçişleri Bakanlığı' basılı; 'İl' sütununda Afyonkarahisar 'Afyon' olarak basılı (diğer iller büyük harf). Olduğu gibi bırakıldı.
+- Okunamayan/şüpheli satır yok; tüm bantlar ya başlık ya tek kodlu veri satırı.

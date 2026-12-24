@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "start": "npx --yes serve@14 out",
     "parse-data": "py -I scripts/parse_tus.py",
-    "validate-data": "py -I scripts/validate_data.py"
+    "validate-data": "py -I scripts/validate_data.py",
+    "verify-second-reader": "py -I scripts/karsilastir_ikinci.py"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
