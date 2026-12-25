@@ -1,31 +1,28 @@
-// Uzmanlık Yolu amblemi: "Yol" ailesinin (Lise Yolu, Üniversite Yolu, Kadro Yolu) "iki yüz ve aralarında yol"
-// geometrisinin TUS yorumu. İki yüz ufka doğru daralan bir yol çizer: tabanda geniş, yukarıda dar (uzmanlaşma,
-// tek alana odaklanma). Yolun bittiği yerde mercan bir hedef noktası durur. Haç, yılan veya hilal gibi korunan
-// ya da kurumlara ait sağlık simgeleri bilerek kullanılmadı.
-// Geometri 32 birimlik viewBox'ta elle yazıldı; public/favicon.svg ve simge üretim betiği aynı yolları kullanır:
+// Uzmanlık Yolu amblemi: "Yol" ailesinin (Lise Yolu, Üniversite Yolu, Kadro Yolu, Lisansüstü Yolu) iki kalın yüz
+// geometrisinin TUS yorumu. Tabanda geniş duran iki levha yukarı doğru birbirine yaklaşır: uzmanlaşma, tek alana
+// odaklanma. Nokta ve karo yok (küçük boyutta "i" ya da insan figürü gibi okunmasın; 28 ve 16 px'te sınandı).
+// Haç, yılan veya hilal gibi korunan ya da kurumlara ait sağlık simgeleri bilerek kullanılmadı.
+// Geometri 32 birimlik viewBox'ta; public/favicon.svg ve simge üretim betiği aynı yolları kullanır:
 // burayı değiştirirsen onları da güncelle.
 
 type Ton = "acik" | "koyu";
 
 export const AMBLEM_VIEWBOX = "0 0 32 32";
 export const AMBLEM_PARCALARI = [
-  { tur: "path", d: "M3 27L12 27L14.8 9.5L12.6 9.5Z", rol: "ana" }, // sol yüz
-  { tur: "path", d: "M29 27L20 27L17.2 9.5L19.4 9.5Z", rol: "ikinci" }, // sağ yüz
-  { tur: "circle", cx: 16, cy: 5.2, r: 2.5, rol: "vurgu" }, // hedef
+  { d: "M4 27.5L12.6 27.5L14.6 6L9.4 6Z", rol: "ana" }, // sol yüz
+  { d: "M28 27.5L19.4 27.5L17.4 6L22.6 6Z", rol: "vurgu" }, // sağ yüz
 ] as const;
 
-export const AMBLEM_RENK: Record<Ton, { ana: string; ikinci: string; vurgu: string }> = {
-  acik: { ana: "#0B4F6C", ikinci: "#3F8CAE", vurgu: "#C2410C" },
-  koyu: { ana: "#F4F7F9", ikinci: "#8CC9DE", vurgu: "#F08A5D" },
+export const AMBLEM_RENK: Record<Ton, { ana: string; vurgu: string }> = {
+  acik: { ana: "#0B4F6C", vurgu: "#C2410C" },
+  koyu: { ana: "#F4F7F9", vurgu: "#F08A5D" },
 };
 
 function Amblem({ ton, boyut, className = "" }: { ton: Ton; boyut: number; className?: string }) {
   const r = AMBLEM_RENK[ton];
   return (
     <svg viewBox={AMBLEM_VIEWBOX} width={boyut} height={boyut} aria-hidden="true" focusable="false" className={`shrink-0 ${className}`}>
-      {AMBLEM_PARCALARI.map((p) => p.tur === "path"
-        ? <path key={p.d} d={p.d} fill={r[p.rol]} />
-        : <circle key="hedef" cx={p.cx} cy={p.cy} r={p.r} fill={r[p.rol]} />)}
+      {AMBLEM_PARCALARI.map((p) => <path key={p.d} d={p.d} fill={r[p.rol]} />)}
     </svg>
   );
 }
