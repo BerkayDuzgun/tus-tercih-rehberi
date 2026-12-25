@@ -69,7 +69,7 @@ export function ProgramAyrinti({ kisaltmalar, dipnot, kurumlar }: { kisaltmalar:
   if (d.tur === "yukleniyor") return (
     <div>
       <h1 className="sr-only">Program ayrıntısı</h1>
-      <p className="py-10 text-soluk" role="status">Program bilgileri yükleniyor…</p>
+      <p className="js-gerek py-10 text-soluk" role="status">Program bilgileri yükleniyor…</p>
     </div>
   );
   if (d.tur === "hata") return (
@@ -139,7 +139,7 @@ export function ProgramAyrinti({ kisaltmalar, dipnot, kurumlar }: { kisaltmalar:
       <section className="mt-8" aria-labelledby="sonuclar">
         <h2 id="sonuclar" className="text-xl font-bold">Yerleştirme sonuçları</h2>
         <p className="mt-1 text-sm text-soluk">ÖSYM&apos;nin en küçük ve en büyük puan tablolarından. 2026/1, kurum, il, dal, tür, sınıf, puan türü, protokol ve kontenjan türü aynı olan programla; 2025 dönemleri program adı ve kontenjan türü yalnızca bir satırda geçiyorsa eşleştirildi.</p>
-        <div className="yuzey mt-3 overflow-hidden">
+        <div className="yuzey mt-3 overflow-clip md:max-w-3xl">
           <table className="yigin">
             <caption className="sr-only">Dönemlere göre kontenjan, yerleşen, boş kalan ve puanlar</caption>
             <thead><tr><th scope="col">Dönem</th><th scope="col" className="sayi">Kontenjan</th><th scope="col" className="sayi">Yerleşen</th><th scope="col" className="sayi">Boş</th><th scope="col" className="sayi">En küçük</th><th scope="col" className="sayi">En büyük</th></tr></thead>

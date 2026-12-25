@@ -14,7 +14,7 @@ export default function Sayfa() {
     <article className="mx-auto max-w-5xl px-4 py-6 md:py-10">
       <h1 className="text-3xl font-extrabold text-petrol md:text-4xl">TUS uzmanlık dalları</h1>
       <p className="mt-3 max-w-3xl">2026-TUS 2. Dönem kontenjan tablosundaki {sayi(ds.length)} uzmanlık dalı. Ortanca taban, genel kontenjanlı ve puanı oluşan programların 2026/2 en küçük puanlarının ortancasıdır.</p>
-      <div className="yuzey mt-6 overflow-hidden">
+      <div className="yuzey mt-6 overflow-clip">
         <table className="yigin">
           <caption className="sr-only">Uzmanlık dalları</caption>
           <thead><tr><th scope="col">Uzmanlık dalı</th><th scope="col" className="sayi">Program</th><th scope="col" className="sayi">Kontenjan</th><th scope="col" className="sayi">Ortanca taban (genel kontenjan, 2026/2)</th></tr></thead>

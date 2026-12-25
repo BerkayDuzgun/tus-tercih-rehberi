@@ -26,7 +26,7 @@ export default function Sayfa() {
       <p>Her testin ham puanı, ayrı ayrı, <strong>ortalaması 50, standart sapması 10</strong> olan standart puana dönüştürülür.</p>
 
       <h2>3. Ağırlıklı puan</h2>
-      <div className="yuzey my-3 overflow-hidden">
+      <div className="yuzey my-3 overflow-clip">
         <table className="tablo">
           <caption className="sr-only">Ağırlık katsayıları</caption>
           <thead><tr><th scope="col">Puan</th><th scope="col" className="sayi">TTBT standart puanı</th><th scope="col" className="sayi">KTBT standart puanı</th></tr></thead>

@@ -42,3 +42,17 @@ export function tarih(iso: string): string {
   const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
   return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
 }
+
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+/**
+ * ÖSYM belge adresinden yayım tarihi. Belgelerin metninde yayım tarihi yok; ÖSYM adresi şunu verir:
+ * yeni biçim ".../web/2026/12/...pdf" yalnız ayı (sondaki sayı dizisi gün mü belli değil, kullanılmaz),
+ * eski biçim "...minmax_ts1d21052026.pdf" tam günü (ggaayyyy). İkisi de yoksa "—".
+ */
+export function yayimTarihi(url: string): string {
+  const yeni = url.match(/\/web\/(20\d\d)\/(\d{1,2})\//);
+  if (yeni) { const ay = Number(yeni[2]); return ay >= 1 && ay <= 12 ? `${AYLAR[ay - 1]} ${yeni[1]}` : TIRE; }
+  const eski = url.match(/(\d{2})(\d{2})(20\d\d)\.pdf$/);
+  if (eski) { const g = Number(eski[1]), a = Number(eski[2]); if (g >= 1 && g <= 31 && a >= 1 && a <= 12) return `${eski[1]}.${eski[2]}.${eski[3]}`; }
+  return TIRE;
+}

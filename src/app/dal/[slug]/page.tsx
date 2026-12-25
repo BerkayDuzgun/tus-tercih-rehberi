@@ -53,11 +53,11 @@ export default async function Sayfa(p: Params) {
 
       <h2 className="mt-8 text-xl font-bold">Programlar (genel kontenjan)</h2>
       <p className="mt-1 mb-3 text-sm text-soluk">2026/2 en küçük puana göre yüksekten düşüğe. Programa tıklayarak geçmiş puanları ve özel koşulları görebilirsiniz.</p>
-      <div className="yuzey overflow-hidden"><ProgramTablosu programlar={genel} baslik="kurum" aciklama={`${dalAdi(d.ad)} genel kontenjanlı programlar`} /></div>
+      <div className="yuzey overflow-clip"><ProgramTablosu programlar={genel} baslik="kurum" aciklama={`${dalAdi(d.ad)} genel kontenjanlı programlar`} /></div>
       <AdSlot yer="icerik" />
       {ybu.length > 0 && (<>
         <h2 className="mt-8 text-xl font-bold">Yabancı uyruklu kontenjanları</h2>
-        <div className="yuzey mt-3 overflow-hidden"><ProgramTablosu programlar={ybu} baslik="kurum" aciklama={`${dalAdi(d.ad)} yabancı uyruklu kontenjanları`} /></div>
+        <div className="yuzey mt-3 overflow-clip"><ProgramTablosu programlar={ybu} baslik="kurum" aciklama={`${dalAdi(d.ad)} yabancı uyruklu kontenjanları`} /></div>
       </>)}
       <TabloNotu programlar={d.programlar} kurumAdlari />
       <Kaynaklar />

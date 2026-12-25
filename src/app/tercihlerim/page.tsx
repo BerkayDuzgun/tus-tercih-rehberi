@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { TercihListesi } from "@/components/TercihListesi";
 import { TERCIH_SINIRI } from "@/lib/sabit";
 import { pageMeta } from "@/lib/site";
+import { JsGerekir } from "@/components/JsGerekir";
 
 export const metadata: Metadata = {
   ...pageMeta("TUS tercih taslağım – Uzmanlık Yolu",
@@ -18,7 +19,8 @@ export default function Sayfa() {
         Bu taslak yalnızca hazırlıktır: tercihler ÖSYM Aday İşlemleri Sistemi&apos;nden, tercih süresi içinde yapılır.
       </p>
       {/* Yükseklik ayrılır: taslak yüklenince alt bilgi ekranda kaymaz (CLS) */}
-      <div className="mt-6 min-h-[100svh] print:mt-3 print:min-h-0"><TercihListesi /></div>
+      <JsGerekir arac="Tercih taslağı" className="mt-6" />
+      <div className="js-bos mt-6 min-h-[100svh] print:mt-3 print:min-h-0"><TercihListesi /></div>
     </div>
   );
 }

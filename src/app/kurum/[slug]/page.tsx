@@ -55,7 +55,7 @@ export default async function Sayfa(p: Params) {
       <nav aria-label="Konum" className="text-sm text-soluk"><Link prefetch={false} href="/" className="underline underline-offset-4">Ana sayfa</Link><span aria-hidden="true"> › </span><Link prefetch={false} href={`/il/${slugla(il)}/`} className="underline underline-offset-4">{ilAdi(il)}</Link></nav>
       <h1 className="mt-4 text-2xl leading-tight font-extrabold text-petrol md:text-4xl">{g.ad}</h1>
       <p className="mt-3 max-w-3xl">2026-TUS 2. Dönem kontenjan tablosunda bu kurumda <strong>{sayi(ps.length)}</strong> program ve toplam <strong>{sayi(ps.reduce((t, x) => t + x.kontenjan, 0))}</strong> kontenjan var. Sıralama 2026/2 en küçük puana göredir.</p>
-      <div className="yuzey mt-6 overflow-hidden"><ProgramTablosu programlar={ps} baslik="dal" ilGoster={false} aciklama={`${g.ad} programları`} /></div>
+      <div className="yuzey mt-6 overflow-clip"><ProgramTablosu programlar={ps} baslik="dal" ilGoster={false} aciklama={`${g.ad} programları`} /></div>
       <TabloNotu programlar={ps} />
       <AdSlot yer="icerik" />
       <IlgiliBaglar baslik="Bu kurumdaki dallar, bütün illerde" aciklama="Dal sayfasında aynı dalın bütün kurumlardaki programları ve en küçük puanları var. Sayılar 2026-TUS 2. Dönem kontenjan tablosundandır." baglar={kurumDallari(ps)} />

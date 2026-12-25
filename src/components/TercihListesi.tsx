@@ -55,7 +55,7 @@ export function TercihListesi() {
   };
 
   if (hata) return <div className="not" role="alert">Program bilgileri yüklenemedi. <button type="button" className="dg-sade ml-2" onClick={yukle}>Yeniden dene</button></div>;
-  if (!satirlar) return <p className="min-h-[40vh] text-soluk" role="status">Taslak yükleniyor…</p>;
+  if (!satirlar) return <p className="js-gerek min-h-[40vh] text-soluk" role="status">Taslak yükleniyor…</p>;
 
   const turler = new Set(gecerli.map((s) => satirlar.get(s)!.ybu));
   const uy = uyarilar(gecerli.map((s) => { const x = satirlar.get(s)!; return { ...x, dal: dalAdi(x.dal) }; }), puanlar.k, puanlar.t);

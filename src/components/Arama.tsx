@@ -10,6 +10,7 @@ import { liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/u
 import { BARAJ, EN_YUKSEK_PUAN } from "@/lib/sabit";
 import { puanlariYaz, usePuanlar } from "@/lib/store";
 import { SINIR, durum, katla, type Durum } from "@/lib/arama";
+import { JsGerekir } from "@/components/JsGerekir";
 
 type Sira = "taban-azalan" | "taban-artan" | "kontenjan" | "ad";
 type D = { q: string; dal: string[]; il: string[]; tur: string; kont: "genel" | "ybu"; gizle: boolean; sira: Sira };
@@ -175,10 +176,11 @@ export function Arama({ dallar, iller }: { dallar: string[]; iller: string[] }) 
         ) : !istek ? (
           <div className="yuzey p-5">
             <p>Kurum, il ya da uzmanlık dalı yazarak veya süzgeç seçerek aramaya başlayın. Sonuçlar 2026/2 en küçük puana göre sıralanır.</p>
-            <button type="button" className="dg-ana mt-3" onClick={baslat}>Tüm programları listele</button>
+            <button type="button" className="js-gerek dg-ana mt-3" onClick={baslat}>Tüm programları listele</button>
+            <JsGerekir arac="Program arama" className="mt-3" />
           </div>
         ) : !satirlar || !hazir ? (
-          <p className="text-soluk" role="status">Programlar yükleniyor…</p>
+          <p className="js-gerek text-soluk" role="status">Programlar yükleniyor…</p>
         ) : (
           <>
             <p role="status" className="mb-3 text-sm"><strong className="font-mono">{sayi(sonuc.length)}</strong> {d.kont === "ybu" ? "yabancı uyruklu kontenjanlı" : "genel kontenjanlı"} program bulundu{sonuc.length > kac ? `; ilk ${sayi(kac)} gösteriliyor` : ""}.{d.kont === "genel" && <span className="hidden text-soluk md:inline"> Yabancı uyruklu kontenjanlar için “Kontenjan türü” süzgecini değiştirin.</span>}</p>

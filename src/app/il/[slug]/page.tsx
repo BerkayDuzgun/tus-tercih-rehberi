@@ -40,7 +40,7 @@ export default async function Sayfa(p: Params) {
       <p className="mt-3 max-w-3xl">2026-TUS 2. Dönem kontenjan tablosunda {ilAdi(g.ad)} ilinde <strong>{sayi(kurumlar.size)}</strong> kurumda <strong>{sayi(g.programlar.length)}</strong> program ve toplam <strong>{sayi(kont)}</strong> kontenjan var.</p>
 
       <h2 className="mt-8 text-xl font-bold">Kurumlar</h2>
-      <div className="yuzey mt-3 overflow-hidden">
+      <div className="yuzey mt-3 overflow-clip">
         <table className="yigin">
           <caption className="sr-only">{ilAdi(g.ad)} ilindeki kurumlar</caption>
           <thead><tr><th scope="col">Kurum</th><th scope="col" className="sayi">Program</th><th scope="col" className="sayi">Kontenjan</th></tr></thead>
@@ -59,7 +59,7 @@ export default async function Sayfa(p: Params) {
 
       <h2 className="mt-8 text-xl font-bold">Uzmanlık dallarına göre</h2>
       <p className="mt-1 mb-3 text-sm text-soluk">En yüksek taban: ildeki genel kontenjanlı programların 2026/2 en küçük puanlarından en yükseği.</p>
-      <div className="yuzey overflow-hidden">
+      <div className="yuzey overflow-clip">
         <table className="yigin">
           <caption className="sr-only">{ilAdi(g.ad)} ilinde uzmanlık dalları</caption>
           <thead><tr><th scope="col">Uzmanlık dalı</th><th scope="col" className="sayi">Program</th><th scope="col" className="sayi">Kontenjan</th><th scope="col" className="sayi">En yüksek taban</th></tr></thead>

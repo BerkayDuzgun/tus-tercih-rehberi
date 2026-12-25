@@ -113,6 +113,13 @@
   }
   /* Ekran dışındaki uzun liste ve tabloların yerleşimi kaydırılana dek ertelenir; --satir tahmini yükseklik içindir
      ("auto": bir kez çizilince gerçek yükseklik hatırlanır) */
+  /* Masaüstü: uzun tablolarda başlık satırı yapışkan (sarmalayıcılar overflow-clip: kaydırma kapsayıcısı olmaz),
+     satır üstüne gelince vurgu, program tablosunda ad sütunu geniş (uzun hastane adları üç satıra kırılmasın) */
+  @media (min-width: 48rem) {
+    .yigin thead th { position: sticky; top: 0; z-index: 1; }
+    .yigin tbody tr:hover > * { @apply bg-kart-2; }
+    .pt td:first-child { width: 38%; }
+  }
   .cv { content-visibility: auto; contain-intrinsic-size: auto calc(var(--satir, 20) * 2.75rem + 3rem); }
   @media (max-width: 47.99rem) { .cv { contain-intrinsic-size: auto calc(var(--satir, 20) * 9rem); } }
   /* Uzun yazı sayfaları (yasal metinler, SSS, rehber) */

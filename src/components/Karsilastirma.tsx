@@ -32,7 +32,7 @@ export function Karsilastirma() {
   };
 
   if (hata) return <div className="not" role="alert">Program bilgileri yüklenemedi. <button type="button" className="dg-sade ml-2" onClick={yukle}>Yeniden dene</button></div>;
-  if (!satirlar) return <p className="text-soluk" role="status">Yükleniyor…</p>;
+  if (!satirlar) return <p className="js-gerek text-soluk" role="status">Yükleniyor…</p>;
 
   const gosterilen = (secili ?? liste.slice(0, EN_COK)).filter((s) => satirlar.has(s)).map((s) => satirlar.get(s)!);
   const satir = (etiket: string, f: (x: Satir) => React.ReactNode, mono = false) => (
