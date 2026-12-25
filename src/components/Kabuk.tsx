@@ -20,7 +20,7 @@ export function UstCubuk() {
   return (
     <header className="yazdirma border-b border-cizgi bg-kart">
       <div className="mx-auto flex max-w-7xl items-center gap-1 px-4">
-        <Link prefetch={false} href="/" className="mr-auto flex min-h-14 items-center" aria-label="Uzmanlık Yolu TUS ana sayfa">
+        <Link prefetch={false} href="/" className="mr-auto flex min-h-14 min-w-11 items-center" aria-label="Uzmanlık Yolu TUS ana sayfa">
           {/* Tema başına bir logo; görünürlük sarmalayıcıda, çünkü logonun kendi inline-flex sınıfı "hidden"ı ezer */}
           {/* 400px altında yalnızca amblem: menü 360px'e sığsın */}
           <span className="hidden min-[400px]:inline dark:!hidden"><BrandLogo tur="tam" boyut={28} /></span>

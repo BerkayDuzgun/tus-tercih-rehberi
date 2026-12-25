@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: SITE.tema };
 
-const ALT = [["/il/", "İller"], ["/kurum/", "Kurumlar"], ["/karsilastir/", "Karşılaştır"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"],
+const ALT = [["/il/", "İller"], ["/kurum/", "Kurumlar"], ["/karsilastir/", "Karşılaştır"], ["/rehber/tus-2027-takvimi/", "2027 takvimi"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"],
   ["/cerez-politikasi/", "Çerezler"], ["/cerez-politikasi/#onay", "Çerez tercihleri"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
 /**

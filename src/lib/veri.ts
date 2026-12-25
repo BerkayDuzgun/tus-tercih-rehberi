@@ -8,6 +8,7 @@ import {
   DONEMLER, EK_DONEMLER, addanAlan, donemOzeti, uclar, kurumKisa, programlariKur, slugla, sonTaban,
   type Donem, type DonemOzeti, type EkDonem, type HamVeri, type KontenjanSatiri, type Program, type SonucSatiri,
 } from "./model";
+import type { TakvimVerisi } from "./takvim";
 
 const KLASOR = path.join(process.cwd(), "data", "json");
 function json<T>(ad: string): T {
@@ -24,10 +25,8 @@ export type Puan = {
   aNotu: string; donusum: { formul: string; degiskenler: Record<string, string>; enYuksek: number; okuma: string };
   baraj: number; yayimlanmayanlar: string;
 };
-export type Takvim = {
-  kaynak: string; not: string;
-  donemler: { ad: string; basvuru: [string, string]; gecBasvuru: [string, string]; sinav: string; sonuc: string }[];
-};
+/** data/json/takvim.json: ÖSYM sınav takviminden; takvim.test.ts ham sayfayla karşılaştırır */
+export type Takvim = TakvimVerisi & { not: string };
 export type Kisaltmalar = { kaynak: string; sinif: Record<string, string>; tur: Record<string, string> };
 
 const dosyaAdi = (d: Donem | EkDonem) => d.replace("/", "-").replace(" ", "-");

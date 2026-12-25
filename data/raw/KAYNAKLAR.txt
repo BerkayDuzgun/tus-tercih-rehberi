@@ -14,3 +14,4 @@ tus2026_1_ek_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2026/T
 tus2026_1_ek_tercih_kilavuzu.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2026/TUSDONEM-1/EK/kilavuz24062026.pdf
 tus2026_1_ek_kontenjan.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2026/TUSDONEM-1/EK/kontenjanlar24062026.pdf
 tus2026_2_ek_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/web/2026/12/2026-tus-2-donem-ek-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-genelyabanci-uyruklu-q9jas9-02153240.pdf
+osym_sinav_takvimi_20261224.html <- https://www.osym.gov.tr/TR,8797/takvim.html (ÖSYM sınav takvimi sayfası, 24.12.2026 kaydı; sha256 451323b7817a376acd8478464bca4a927543cce9ab1db1a188d937282e8e78db)

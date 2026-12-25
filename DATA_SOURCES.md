@@ -27,7 +27,7 @@ Belgeler koordinatör oturum tarafından 24.12.2026'da tek tek indirildi (ÖSYM 
 
 Özetler `_ortak/veri/SHA256SUMS.txt` ile aynıdır (24.12.2026'da denetlendi). Dört ek yerleştirme belgesi 25.12.2026'da koordinatör tarafından eklendi. 2026/2 ek yerleştirmenin kontenjan tablosu ve ek tercih kılavuzu ÖSYM'de yayımlanmadı; o dönem için yalnızca sonuç tablosu var. Ayrıca `.gitattributes` PDF'leri ikili sayar; klonda özet korunur.
 
-ÖSYM sınav takvimi (https://www.osym.gov.tr/Sayfa/SinavTakvimi) koordinatör oturum tarafından 24.12.2026'da bir kez kaydedildi; 2027 TUS tarihleri o kayıttan elle aktarıldı (`data/json/takvim.json`). 2027 tercih tarihleri takvimde henüz yok.
+ÖSYM sınav takvimi (https://www.osym.gov.tr/TR,8797/takvim.html) koordinatör oturum tarafından 24.12.2026'da bir kez kaydedildi; kayıt `data/raw/osym_sinav_takvimi_20261224.html` dosyasındadır. 2027 TUS tarihleri `data/json/takvim.json` dosyasındadır; `src/lib/takvim.test.ts` (npm test) ham sayfayı bağımsız olarak yeniden okuyup bütün tarihleri karşılaştırır. 2027 tercih tarihleri takvimde henüz yok.
 
 ## Üretilen dosyalar (`data/json/`)
 

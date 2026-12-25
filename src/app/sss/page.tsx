@@ -2,6 +2,12 @@ import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE, pageMeta } from "@/lib/site";
+import { gunYaz } from "@/lib/takvim";
+import { veri } from "@/lib/veri";
+
+const TAKVIM = veri().takvim;
+const g = (s: string) => gunYaz(s, false);
+const TAKVIM_SORU = "2027'de TUS ne zaman yapılacak?";
 
 export const metadata = pageMeta("Sık sorulanlar – Uzmanlık Yolu", "TUS tercih sırası, 45 barajı, özel koşullar, ek yerleştirme ve taban puan; verilerin kaynağı ve bilgilerinizin nasıl saklandığı.", "/sss/");
 
@@ -15,6 +21,8 @@ const SORULAR: readonly (readonly [string, string])[] = [
     "Kontenjan bilgileri ÖSYM'nin 2026-TUS 2. Dönem uzmanlık öğrencisi kontenjanları tablosundan, puanlar ÖSYM'nin 2025/1, 2025/2, 2026/1 ve 2026/2 yerleştirmelerine ilişkin en küçük ve en büyük puan tablolarından aktarıldı. Belgelerin listesi ve bağlantıları hakkında sayfasındadır."],
   ["TUS'ta kaç tercih yapabilirim?",
     "En fazla 30. Tercih haklarının hepsini kullanmak zorunlu değildir (2026-TUS başvuru kılavuzu md. 5.7). Bu sitedeki tercih taslağı da 30 programla sınırlıdır."],
+  [TAKVIM_SORU,
+    `ÖSYM sınav takvimine göre ${TAKVIM.oturumlar.map((o) => `${o.ad} sınavı ${g(o.sinav)} tarihinde yapılacak; başvurular ${g(o.basvuru[0])} ile ${g(o.basvuru[1])} arasında alınacak ve sonuç tarihi ${g(o.sonuc)}.`).join(" ")} Tercih tarihleri takvimde henüz yer almıyor.`],
   ["Puanım üstteki tercihime de yetiyorsa alttakine yerleşebilir miyim?",
     "Adaylar puanlarına, tercih sıralarına ve programların kontenjanlarına göre bilgisayarla yerleştirilir (2026-TUS başvuru kılavuzu md. 5.2). Yeterli puan alınması koşuluyla tercih sırası da önem kazanır; kılavuz bu yüzden programların en çok istenenden başlayarak sıralanmasını önerir (md. 5.7). Listenin üstündeki bir programa yerleşirseniz alttaki tercihlerinize sıra gelmez."],
   ["Puanım 45'in altındaysa tercih yapabilir miyim?",
@@ -32,7 +40,7 @@ const SORULAR: readonly (readonly [string, string])[] = [
   ["Program kodu neden önceki dönemden farklı?",
     "ÖSYM program kodları dönemden döneme aynı programı göstermez. Bu yüzden geçmiş puanlar koda göre değil, kurum, il, dal, tür ve kontenjan türü gibi bilgilere göre eşleştirilir; güvenle eşleşmeyen dönem boş bırakılır."],
   ["Bilgilerim saklanıyor mu?",
-    "Tercih taslağınız yalnızca tarayıcınızın yerel depolamasında tutulur ve sunucuya gönderilmez. Girdiğiniz puan ve süzgeçler, bağlantıyı paylaşabilmeniz için sayfa adresine yazılır. Hesap açmanız gerekmez; bu bilgiler hiçbir hesapla ilişkilendirilmez."],
+    "Tercih taslağınız yalnızca tarayıcınızın yerel depolamasında tutulur ve sunucuya gönderilmez. Girdiğiniz puan da yalnızca bu cihazda saklanır ve sayfa adresine yazılmaz; arama süzgeçleri ise bağlantıyı paylaşabilmeniz için sayfa adresine yazılır. Hesap açmanız gerekmez; bu bilgiler hiçbir hesapla ilişkilendirilmez."],
   ["Bir hata görürsem ne yapmalıyım?",
     "İletişim sayfasındaki yolla dönem, kadro kodu ve kılavuzdaki doğru değeri bildirebilirsiniz. Bildirim resmî belgeyle karşılaştırılır; doğrulanırsa veri düzeltilir."],
 ];
@@ -45,7 +53,7 @@ export default function Sayfa() {
       <JsonLd veri={ld} />
       <h1>Sık sorulanlar</h1>
       <p className="etiket -mt-1">Uzmanlık Yolu hakkında</p>
-      {SORULAR.map(([s, y]) => <section key={s}><h2>{s}</h2><p>{y}</p></section>)}
+      {SORULAR.map(([s, y]) => <section key={s}><h2>{s}</h2><p>{y}</p>{s === TAKVIM_SORU && <p><Link prefetch={false} href="/rehber/tus-2027-takvimi/">TUS 2027 takvimi: geç başvuru dahil bütün tarihler ve sıradaki adım</Link></p>}</section>)}
       <p className="mt-6">Başka bir sorunuz varsa <Link prefetch={false} href="/iletisim/">iletişim sayfasından</Link> yazabilirsiniz.</p>
       <AdSlot yer="icerik" />
     </article>

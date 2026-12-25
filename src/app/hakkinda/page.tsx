@@ -25,7 +25,7 @@ export default function Sayfa() {
         {EK_DONEMLER.map((d) => <li key={d}>{bag(v.kaynak.ek[d].url, `${d.replace(" ek", "")} ek yerleştirme en küçük ve en büyük puanlar`)}: {sayi(v.ham.ek[d].length)} satır.</li>)}
         <li>{bag(v.kaynak.ekKontenjan.url, "2026-TUS 1. Dönem ek yerleştirme kontenjanları")} ve {bag(v.kaynak.ekKilavuz.url, "ek tercih kılavuzu")}. 2026/2 ek yerleştirmenin kontenjan tablosu ÖSYM&apos;de yayımlanmadı.</li>
         <li>2026-TUS 1. ve 2. Dönem başvuru kılavuzları: puan hesaplama (md. 4.2) ve tercih kuralları (md. 5).</li>
-        <li>ÖSYM sınav takvimi: 2027 tarihleri.</li>
+        <li>ÖSYM sınav takvimi (24.12.2026 kaydı): 2027 TUS tarihleri.</li>
       </ul>
       <p>Belgeler 24 Aralık 2026&apos;da okundu.</p>
 

@@ -49,6 +49,10 @@ export function Arama({ dallar, iller }: { dallar: string[]; iller: string[] }) 
   const [hata, setHata] = useState(false);
   const [kac, setKac] = useState(ADIM);
   const kutu = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const panelId = useId();
+  // Mobilde süzgeçler ve sıralama kapalı başlar: ilk sonuç kartı arama kutusunun hemen altında kalsın (Yenileme 19)
+  const [suzgecAcik, setSuzgecAcik] = useState(false);
   useAramaKisayolu(kutu);
 
   const yukle = () => { setHata(false); indeksiAl().then(setSatirlar, () => setHata(true)); };
@@ -80,8 +84,10 @@ export function Arama({ dallar, iller }: { dallar: string[]; iller: string[] }) 
       kontenjan: (a, b) => b.kontenjan - a.kontenjan,
       ad: (a, b) => a.kurum.localeCompare(b.kurum, "tr") || a.dal.localeCompare(b.dal, "tr"),
     };
-    return xs.sort((a, b) => sirala[d.sira](a, b) || a.kurum.localeCompare(b.kurum, "tr"));
-  }, [satirlar, d, puanlar]);
+    // Puan girildiyse, puanı girilmemiş türdeki (karşılaştırılamayan) programlar sona gelir (Yenileme 19 akış bulgusu)
+    const eksik = (s: Satir) => (puanVar && durum(s, puanlar.k, puanlar.t) === null ? 1 : 0);
+    return xs.sort((a, b) => eksik(a) - eksik(b) || sirala[d.sira](a, b) || a.kurum.localeCompare(b.kurum, "tr"));
+  }, [satirlar, d, puanlar, puanVar]);
 
   const guncelle = (x: Partial<D>) => setD((o) => ({ ...o, ...x }));
   const puanAlani = (ad: "k" | "t", etiket: string) => (
@@ -91,16 +97,25 @@ export function Arama({ dallar, iller }: { dallar: string[]; iller: string[] }) 
 
   return (
     <div onFocusCapture={baslat} onPointerDownCapture={baslat}>
-      <form role="search" aria-label="Program arama" className="yuzey grid gap-4 p-4 md:p-5" onSubmit={(e) => e.preventDefault()}>
+      <form ref={form} role="search" aria-label="Program arama" className="yuzey grid gap-4 p-4 md:p-5" onSubmit={(e) => e.preventDefault()}>
         <label className="grid gap-1">
           <span className="etiket">Kurum, il ya da uzmanlık dalı</span>
-          <input ref={kutu} type="search" className="alan" placeholder="ör. Kardiyoloji Ankara" value={d.q} onChange={(e) => guncelle({ q: e.target.value })} enterKeyHint="search" />
+          <input ref={kutu} type="search" className="alan" placeholder="ör. Kardiyoloji Ankara" value={d.q} onChange={(e) => {
+            // Dar ekranda yazmaya başlayınca formu ekranın üstüne al: sonuçlar klavyenin üstünde görünür
+            if (!d.q && e.target.value && innerWidth < 768 && form.current) scrollTo({ top: form.current.getBoundingClientRect().top + scrollY - 8, behavior: "smooth" });
+            guncelle({ q: e.target.value });
+          }} enterKeyHint="search" />
         </label>
-        <fieldset className="grid gap-3 sm:grid-cols-2">
-          <legend className="mb-2 text-sm font-bold">Puanınız <span className="font-normal text-soluk">(isteğe bağlı, ÖSYM sonuç belgenizdeki puan; yalnızca bu cihazda saklanır)</span></legend>
+        <fieldset className="grid grid-cols-2 items-start gap-3">
+          <legend className="mb-2 text-sm font-bold">Puanınız <span className="font-normal text-soluk">(isteğe bağlı<span className="hidden sm:inline">, ÖSYM sonuç belgenizdeki puan</span>; yalnızca bu cihazda saklanır)</span></legend>
           {puanAlani("k", "K puanı (klinik bilimler)")}
           {puanAlani("t", "T puanı (temel bilimler)")}
         </fieldset>
+        <button type="button" className="dg-sade justify-between md:hidden" aria-expanded={suzgecAcik} aria-controls={panelId} onClick={() => setSuzgecAcik((x) => !x)}>
+          <span>Süzgeçler ve sıralama{suzgecSayisi > 0 && <span className="font-normal text-soluk"> · {suzgecSayisi} etkin</span>}</span>
+          <span aria-hidden className={`transition-transform ${suzgecAcik ? "rotate-180" : ""}`}>▾</span>
+        </button>
+        <div id={panelId} className={`${suzgecAcik ? "grid" : "hidden"} gap-4 md:grid`}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="grid gap-1">
             <span className="etiket">Uzmanlık dalı</span>
@@ -145,6 +160,7 @@ export function Arama({ dallar, iller }: { dallar: string[]; iller: string[] }) 
             <button type="button" className="dg-sade" onClick={() => { setD(VARSAYILAN); puanlariYaz({ k: null, t: null }); }}>Temizle</button>
           )}
         </div>
+        </div>
         {puanVar && (
           <p className="not">
             Karşılaştırma, programın <strong>2026-TUS 2. Dönem</strong> en küçük puanıyla yapılır; yeni dönemde kontenjan, aday sayısı ve tercihler değişir.
@@ -165,7 +181,7 @@ export function Arama({ dallar, iller }: { dallar: string[]; iller: string[] }) 
           <p className="text-soluk" role="status">Programlar yükleniyor…</p>
         ) : (
           <>
-            <p role="status" className="mb-3 text-sm"><strong className="font-mono">{sayi(sonuc.length)}</strong> {d.kont === "ybu" ? "yabancı uyruklu kontenjanlı" : "genel kontenjanlı"} program bulundu{sonuc.length > kac ? `; ilk ${sayi(kac)} gösteriliyor` : ""}.{d.kont === "genel" && <span className="text-soluk"> Yabancı uyruklu kontenjanlar için “Kontenjan türü” süzgecini değiştirin.</span>}</p>
+            <p role="status" className="mb-3 text-sm"><strong className="font-mono">{sayi(sonuc.length)}</strong> {d.kont === "ybu" ? "yabancı uyruklu kontenjanlı" : "genel kontenjanlı"} program bulundu{sonuc.length > kac ? `; ilk ${sayi(kac)} gösteriliyor` : ""}.{d.kont === "genel" && <span className="hidden text-soluk md:inline"> Yabancı uyruklu kontenjanlar için “Kontenjan türü” süzgecini değiştirin.</span>}</p>
             <ol className="grid gap-2">
               {sonuc.slice(0, kac).map((s, i) => <SonucSatiri key={s.slug} s={s} durum={durum(s, puanlar.k, puanlar.t)} sira={i} eksikPuan={puanVar && (s.puanTuru === "K" ? puanlar.k : puanlar.t) === null} />)}
             </ol>

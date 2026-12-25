@@ -1,6 +1,13 @@
 {
-  "kaynak": "ÖSYM sınav takvimi (https://www.osym.gov.tr/Sayfa/SinavTakvimi), 24.12.2026'da okundu",
-  "donemler": [
+  "kaynak": {
+    "ad": "ÖSYM sınav takvimi",
+    "url": "https://www.osym.gov.tr/TR,8797/takvim.html",
+    "dosya": "data/raw/osym_sinav_takvimi_20261224.html",
+    "okundu": "2026-12-24"
+  },
+  "sinav": "TUS",
+  "yil": "2027",
+  "oturumlar": [
     {
       "ad": "2027-TUS 1. Dönem",
       "basvuru": ["2027-02-02", "2027-02-10"],

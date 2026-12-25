@@ -11,7 +11,8 @@
     "parse-data": "py -I scripts/parse_tus.py",
     "validate-data": "py -I scripts/validate_data.py",
     "verify-second-reader": "py -I scripts/karsilastir_ikinci.py",
-    "test": "node --test --experimental-strip-types \"src/lib/*.test.ts\""
+    "test": "node --test --experimental-strip-types \"src/lib/*.test.ts\"",
+    "test:jsonld": "node scripts/jsonld-denetim.mjs out"
   },
   "dependencies": {
     "next": "^16.5.3",

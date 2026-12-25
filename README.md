@@ -34,7 +34,8 @@ npm install
 npm run dev          # geliştirme
 npm run build        # out/ üretir (postbuild: önden yükleme düzeltmesi, ads.txt, assetlinks.json)
 npm run typecheck
-npm test             # model, arama ve taslak uyarısı birim sınamaları
+npm test             # model, arama, taslak uyarısı ve 2027 takvimi (ham ÖSYM sayfasıyla) birim sınamaları
+npm run test:jsonld  # derlemeden sonra: out/ içindeki bütün JSON-LD (context, BreadcrumbList, canonical, FAQPage = görünen metin, Event)
 npm run parse-data   # data/raw → data/json (PyMuPDF)
 npm run validate-data
 npm run verify-second-reader   # bağımsız ikinci okumayla hücre hücre karşılaştırma

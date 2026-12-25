@@ -14,7 +14,6 @@ const secenekler = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCom
 export default function Sayfa() {
   const v = veri();
   const kont = v.programlar.reduce((t, p) => t + p.kontenjan, 0);
-  const sonraki = v.takvim.donemler[0]!;
   const ld = {
     "@context": "https://schema.org", "@type": "Dataset",
     name: "TUS uzmanlık öğrencisi kontenjanları ve yerleştirme puanları",
@@ -51,10 +50,10 @@ export default function Sayfa() {
 
       <section className="mt-8 grid gap-4 md:grid-cols-2">
         <div className="yuzey p-4">
-          <h2 className="font-bold">Sonraki sınav</h2>
-          <p className="mt-1 text-sm">{sonraki.ad}: başvuru {tarih(sonraki.basvuru[0])} – {tarih(sonraki.basvuru[1])}, sınav {tarih(sonraki.sinav)}, sonuç {tarih(sonraki.sonuc)}.</p>
+          <h2 className="font-bold">2027 TUS tarihleri</h2>
+          <p className="mt-1 text-sm">{v.takvim.oturumlar.map((o, i) => <span key={o.ad}>{i > 0 && " "}{o.ad}: başvuru {tarih(o.basvuru[0])} – {tarih(o.basvuru[1])}, sınav {tarih(o.sinav)}.</span>)}</p>
           <p className="mt-1 text-xs text-soluk">ÖSYM sınav takvimi, 24.12.2026&apos;da okundu.</p>
-          <Link prefetch={false} href="/rehber/tus-2027-takvimi/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-petrol underline underline-offset-4">2027 takvimi</Link>
+          <Link prefetch={false} href="/rehber/tus-2027-takvimi/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-petrol underline underline-offset-4">2027 takvimi ve sıradaki adım</Link>
         </div>
         <div className="yuzey p-4">
           <h2 className="font-bold">Puan nasıl hesaplanır?</h2>
