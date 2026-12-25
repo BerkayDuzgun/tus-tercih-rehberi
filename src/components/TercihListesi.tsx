@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { dalAdi, ilAdi, puan, sayi } from "@/lib/bicim";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { dalAdi, ilAdi, puan, sayi, tarih } from "@/lib/bicim";
 import { DurumRozeti, KESIN_DEGIL } from "@/components/DurumRozeti";
 import { durum } from "@/lib/arama";
 import { indeksiAl, programYolu, type Satir } from "@/lib/indeks";
@@ -10,6 +11,9 @@ import { listedenCikar, listeyiYaz, tasi, TERCIH_SINIRI, useListe, usePuanlar } 
 
 const PARAM = "l";
 const BOS_HARITA = new Map<string, Satir>();
+const abone = () => () => {};
+/** Yazdırma tarihi yalnızca istemcide hesaplanır; sunucu çıktısı boş kalır (hydration uyumsuzluğu olmaz) */
+const useBugun = () => useSyncExternalStore(abone, () => tarih(new Date().toISOString()), () => "");
 
 /**
  * Tercih taslağı: sıralama, çıkarma, paylaşma (?l=slug,slug) ve yazdırma.
@@ -19,6 +23,7 @@ export function TercihListesi() {
   const liste = useListe();
   const puanlar = usePuanlar();
   const puanVar = puanlar.k !== null || puanlar.t !== null;
+  const bugun = useBugun();
   const [yuklenen, setSatirlar] = useState<Map<string, Satir> | null>(null);
   const [hazir, setHazir] = useState(false);
   const [hata, setHata] = useState(false);
@@ -56,6 +61,13 @@ export function TercihListesi() {
   const uy = uyarilar(gecerli.map((s) => { const x = satirlar.get(s)!; return { ...x, dal: dalAdi(x.dal) }; }), puanlar.k, puanlar.t);
   return (
     <div>
+      {gecerli.length > 0 && (
+        /* Yalnız yazdırmada, sayfanın başında: site adı ve tarih (başlık, menü, düğmeler yazdırmada gizli) */
+        <div className="mb-3 hidden items-end justify-between gap-4 border-b border-black pb-2 text-[10pt] print:flex">
+          <BrandLogo tur="tam" ton="acik" boyut={26} />
+          <p className="text-right">TUS tercih taslağı<br />Yazdırma tarihi: <span className="tabular-nums">{bugun || "—"}</span></p>
+        </div>
+      )}
       {paylasilan && (
         <div className="not mb-5 yazdirma" role="region" aria-label="Paylaşılan taslak">
           <p><strong>Size bir tercih taslağı paylaşıldı:</strong> {sayi(paylasimGecerli.length)} program{paylasilan.length > paylasimGecerli.length && ` (${sayi(paylasilan.length - paylasimGecerli.length)} adres güncel tabloda bulunamadı)`}.</p>
@@ -109,7 +121,7 @@ export function TercihListesi() {
             </ul>
           </section>
         )}
-        <ol className="mt-4 grid gap-2">
+        <ol className="taslak mt-4 grid gap-2">
           {gecerli.map((slug, i) => {
             const x = satirlar.get(slug)!;
             const ad = `${dalAdi(x.dal)} – ${x.kurum}`;
@@ -131,6 +143,10 @@ export function TercihListesi() {
             );
           })}
         </ol>
+        <div className="mt-3 hidden text-[8pt] leading-snug print:block">
+          <p>Kaynak: ÖSYM 2026-TUS 2. Dönem kontenjan tablosu (kontenjan ve kontenjan türü) ve 2026-TUS 2. Dönem yerleştirme sonuçları (en küçük puan).</p>
+          <p className="mt-1">Taslaktır, kesin değildir: yeni dönemde kontenjanlar, aday sayısı ve en küçük puanlar değişir. Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Uzmanlık Yolu ÖSYM&apos;nin resmî sitesi değildir.</p>
+        </div>
         </>
       )}
     </div>

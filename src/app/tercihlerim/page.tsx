@@ -18,7 +18,7 @@ export default function Sayfa() {
         Bu taslak yalnızca hazırlıktır: tercihler ÖSYM Aday İşlemleri Sistemi&apos;nden, tercih süresi içinde yapılır.
       </p>
       {/* Yükseklik ayrılır: taslak yüklenince alt bilgi ekranda kaymaz (CLS) */}
-      <div className="mt-6 min-h-[100svh]"><TercihListesi /></div>
+      <div className="mt-6 min-h-[100svh] print:mt-3 print:min-h-0"><TercihListesi /></div>
     </div>
   );
 }

@@ -98,6 +98,13 @@ export const dalOzetleri = (alan: string) => donemOzetleri((ad) => addanAlan(ad)
 export const dalUclari = (alan: string) =>
   DONEMLER.map((d) => ({ donem: d, ...uclar(veri().ham.sonuc[d].filter((s) => addanAlan(s.ad) === alan)) }));
 
+/** Komşular: sıralı listede öğeyi ortalayan 2×`yan` öğelik pencere (liste ucunda pencere kayar). Belirleyicidir; listedeki her öğe
+ *  komşularından bağlantı alır */
+export function komsular<T>(l: T[], i: number, yan: number): T[] {
+  const bas = Math.max(0, Math.min(i - yan, l.length - 1 - 2 * yan));
+  return l.slice(bas, bas + 2 * yan + 1).filter((_, j) => bas + j !== i);
+}
+
 /** En son dönem puanına göre (yüksekten düşüğe; puansızlar sonda) sıralı kopya */
 export function tabanaGore(ps: Program[]): Program[] {
   return [...ps].sort((a, b) => (sonTaban(b) ?? -1) - (sonTaban(a) ?? -1) || a.kurum.localeCompare(b.kurum, "tr"));

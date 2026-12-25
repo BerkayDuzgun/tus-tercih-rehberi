@@ -6,10 +6,29 @@ import { JsonLd } from "@/components/JsonLd";
 import { Kaynaklar } from "@/components/Kaynaklar";
 import { ProgramTablosu } from "@/components/ProgramTablosu";
 import { TabloNotu } from "@/components/TabloNotu";
-import { ilAdi, sayi } from "@/lib/bicim";
+import { dalAdi, ilAdi, sayi } from "@/lib/bicim";
 import { kurumBasligi, kurumKisa, slugla } from "@/lib/model";
 import { kirinti, kirp, pageMeta } from "@/lib/site";
-import { kurumlar, tabanaGore } from "@/lib/veri";
+import { IlgiliBaglar } from "@/components/IlgiliBaglar";
+import { dallar, komsular, kurumlar, tabanaGore } from "@/lib/veri";
+
+const kont = (ps: { kontenjan: number }[]) => ps.reduce((t, x) => t + x.kontenjan, 0);
+/** Kurumdaki dallar (kurumdaki program sayısına, eşitlikte ada göre) ve her dalın bütün illerdeki program ve il sayısı */
+function kurumDallari(ps: { alan: string }[]) {
+  const say = new Map<string, number>();
+  for (const p of ps) say.set(p.alan, (say.get(p.alan) ?? 0) + 1);
+  const dal = new Map(dallar().map((d) => [d.ad, d]));
+  return [...say].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr")).slice(0, 8).flatMap(([alan]) => {
+    const d = dal.get(alan);
+    return d ? [{ href: `/dal/${d.slug}/`, ad: dalAdi(alan), ek: `${sayi(d.programlar.length)} program, ${sayi(new Set(d.programlar.map((x) => x.il)).size)} il` }] : [];
+  });
+}
+/** Aynı ildeki kurumlar ada göre sıralı; bu kurumun çevresindeki en çok 6 kurum */
+function ildekiKurumlar(slug: string, il: string) {
+  const l = kurumlar().filter((x) => x.programlar[0]!.il === il), i = l.findIndex((x) => x.slug === slug);
+  if (i < 0 || l.length < 2) return [];
+  return komsular(l, i, 3).map((x) => ({ href: `/kurum/${x.slug}/`, ad: x.ad, ek: `${sayi(x.programlar.length)} program, ${sayi(kont(x.programlar))} kontenjan` }));
+}
 
 type Params = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -39,6 +58,8 @@ export default async function Sayfa(p: Params) {
       <div className="yuzey mt-6 overflow-hidden"><ProgramTablosu programlar={ps} baslik="dal" ilGoster={false} aciklama={`${g.ad} programları`} /></div>
       <TabloNotu programlar={ps} />
       <AdSlot yer="icerik" />
+      <IlgiliBaglar baslik="Bu kurumdaki dallar, bütün illerde" aciklama="Dal sayfasında aynı dalın bütün kurumlardaki programları ve en küçük puanları var. Sayılar 2026-TUS 2. Dönem kontenjan tablosundandır." baglar={kurumDallari(ps)} />
+      <IlgiliBaglar baslik={`${ilAdi(il)} ilindeki diğer kurumlar`} aciklama="Ada göre sıralı listede bu kuruma en yakın olanlar. Sayılar 2026-TUS 2. Dönem kontenjan tablosundandır." baglar={ildekiKurumlar(g.slug, il)} />
       <Kaynaklar />
     </article>
   );

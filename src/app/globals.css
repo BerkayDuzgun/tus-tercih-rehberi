@@ -151,4 +151,9 @@ body > footer { padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, e
   :root { --zemin: #fff; --kart: #fff; --kart-2: #fff; --cizgi: #999; --metin: #000; --petrol: #0b4f6c; color-scheme: light; }
   body { font-size: 10pt; background: #fff; }
   li, tr { break-inside: avoid; }
+  /* Taslak A4'te sıkı: 30 tercih az sayfaya sığsın */
+  .taslak { gap: 3pt; }
+  .taslak > li { padding: 3pt 6pt; gap: 6pt; border-radius: 0; }
+  .taslak > li > span { width: auto; height: auto; background: none; }
+  .taslak a { min-height: 0 !important; }
 }
